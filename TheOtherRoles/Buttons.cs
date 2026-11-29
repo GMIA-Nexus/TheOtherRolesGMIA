@@ -3785,7 +3785,7 @@ namespace TheOtherRoles
                     if (Medium.local.target == null || Medium.local.target.player == null) return;
                     if (Medium.showQuestionTarget) Medium.Question.Invoke((Medium.local.target.player.PlayerId, PlayerControl.LocalPlayer.PlayerId));
                     string msg = Medium.local.getInfo(Medium.local.target.player, Medium.local.target.killerIfExisting, Medium.local.target.deathReason);
-                    FastDestroyableSingleton<HudManager>.Instance.Chat.AddChat(PlayerControl.LocalPlayer, msg, false);
+                    RPCProcedure.AddFakeChat(PlayerControl.LocalPlayer.Data, Helpers.cs(Medium.color, ModTranslation.getString("mediumInfoText")), msg);
 
                     // Ghost Info
                     MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.ShareGhostInfo, Hazel.SendOption.Reliable, -1);

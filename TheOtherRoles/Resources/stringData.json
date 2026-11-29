@@ -2241,6 +2241,10 @@
         "13": "\u6df1\u8272",
         "14": "\u6df1\u8272"
     },
+    "detectiveInfoText": {
+        "0": "Detective Info",
+        "13": "\u4fa6\u63a2\u4fe1\u606f"
+    },
     "timeMaster": {
         "0": "Time Master",
         "11": "\u30bf\u30a4\u30e0\u30de\u30b9\u30bf\u30fc",
@@ -3247,6 +3251,10 @@
         "11": "\u79c1\u306e\u6b7b\u4f53\u306f\u8ab0\u304b\u306b\u6d88\u3055\u308c\u307e\u3057\u305f...",
         "13": "\u6211\u7684\u5c38\u4f53\u597d\u50cf\u662f\u4e00\u79cd\u827a\u672f\u554a...\u4e0d\uff01\u5b83\u6d88\u5931\u4e86\uff01",
         "14": "\u6211\u7684\u5c4d\u9ad4\u597d\u50cf\u662f\u4e00\u7a2e\u85dd\u8853\u554a...\u4e0d\uff01\u5b83\u6d88\u5931\u4e86\uff01"
+    },
+    "mediumInfoText": {
+        "0": "Medium Info",
+        "13": "\u901a\u7075\u5e08\u4fe1\u606f"
     },
     "mediumSoulPlayerPrefix": {
         "0": "{0}'s Soul:\n",
@@ -6467,6 +6475,10 @@
         "11": "\u30ab\u30e2\u30d5\u30e9\u30fc\u30b8\u30e5\u30d7\u30ec\u30a4\u30e4\u30fc",
         "13": "\u4e00\u4e2a\u9690\u853d\u540e\u7684\u73a9\u5bb6",
         "14": "\u4e00\u500b\u96b1\u853d\u5f8c\u7684\u73a9\u5bb6"
+    },
+    "portalmakerInfoText": {
+        "0": "Portalmaker Info",
+        "13": "\u5b88\u95e8\u4eba\u4fe1\u606f"
     },
     "thief": {
         "0": "Thief",

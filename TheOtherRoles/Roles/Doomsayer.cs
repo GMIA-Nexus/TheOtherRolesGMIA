@@ -112,7 +112,7 @@ namespace TheOtherRoles.Roles
                     new TORGUIText(GUIAlignment.Left, TORGUIContextEngine.API.GetAttribute(AttributeAsset.OverlayTitle), new TranslateTextComponent("doomsayerInfo")),
                     new TORGUIText(GUIAlignment.Left, TORGUIContextEngine.API.GetAttribute(AttributeAsset.OverlayContent), new RawTextComponent(msg)))
                     , MeetingOverlayHolder.IconsSprite[2], color);
-                FastDestroyableSingleton<HudManager>.Instance.Chat.AddChat(player, msg, false);
+                RPCProcedure.AddFakeChat(player.Data, Helpers.cs(color, ModTranslation.getString("doomsayerInfo")), msg);
             }
         }
 

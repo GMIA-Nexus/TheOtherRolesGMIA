@@ -642,7 +642,7 @@ namespace TheOtherRoles.Patches {
                     {   
                         if (AmongUsClient.Instance.AmClient && FastDestroyableSingleton<HudManager>.Instance)
                         {
-                            FastDestroyableSingleton<HudManager>.Instance.Chat.AddChat(PlayerControl.LocalPlayer, msg, false);
+                            RPCProcedure.AddFakeChat(PlayerControl.LocalPlayer.Data, Helpers.cs(Detective.color, ModTranslation.getString("detectiveInfoText")), msg);
 
                             // Ghost Info
                             MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.ShareGhostInfo, Hazel.SendOption.Reliable, -1);

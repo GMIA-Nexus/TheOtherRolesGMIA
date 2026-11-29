@@ -38,6 +38,8 @@ namespace TheOtherRoles.Roles
         {
             if (!DraggedBody) return;
             DraggedBody.transform.position = message;
+            Helpers.SetDeadBodyOutline(DraggedBody, null);
+            Helpers.SetDeadBodyOutline(TargetBody, null);
             DraggedBody = null;
             TargetBody = null;
         });
@@ -63,7 +65,8 @@ namespace TheOtherRoles.Roles
 
             if (DraggedBody == null) return;
 
-            if (DraggedBody.enabled && Vector2.Distance(player.GetTruePosition(), DraggedBody.TruePosition) <= player.MaxReportDistance && !PhysicsHelpers.AnythingBetween(PlayerControl.LocalPlayer.GetTruePosition(), DraggedBody.TruePosition, Constants.ShipAndObjectsMask, false))                 CanDropBody = true;
+            if (DraggedBody.enabled && Vector2.Distance(player.GetTruePosition(), DraggedBody.TruePosition) <= player.MaxReportDistance && !PhysicsHelpers.AnythingBetween(PlayerControl.LocalPlayer.GetTruePosition(), DraggedBody.TruePosition, Constants.ShipAndObjectsMask, false))
+                CanDropBody = true;
         }
 
         void undertakerSetTarget()
@@ -94,7 +97,7 @@ namespace TheOtherRoles.Roles
             }
             else
             {
-                bodyComponent.transform.position = Vector3.Lerp(bodyComponent.transform.position, targetPos, 5f * Time.deltaTime);
+                bodyComponent.transform.position = Vector3.Lerp(bodyComponent.transform.position, targetPos, 5f * Time.fixedDeltaTime);
             }
 
             if (player.Data.IsDead) {

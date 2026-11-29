@@ -1158,7 +1158,7 @@ namespace TheOtherRoles
             ShareAchievement.Invoke((PlayerControl.LocalPlayer.PlayerId, ach));
         }, false);
 
-        public static RemoteProcess<(byte playerId, byte channelType, string message)> SendChatToChannel = new("SendCahtToChanel", (message, _) =>
+        public static RemoteProcess<(byte playerId, byte channelType, string message)> SendChatToChannel = new("SendChatToChannel", (message, _) =>
         {
             var player = Helpers.playerById(message.playerId);
             if (player == null) return;
@@ -1194,6 +1194,56 @@ namespace TheOtherRoles
             }
             ChatCommands.CurrentChatType = ChatCommands.ChatTypes.Default;
         });
+
+        public static void AddFakeChat(NetworkedPlayerInfo basePlayer, string nameText, string message,
+        bool showHeadsup = false, bool altColors = false, bool onLeft = true)
+        {
+            var chat = HudManager.Instance.Chat;
+            var pooledBubble = chat.GetPooledBubble();
+
+            pooledBubble.transform.SetParent(chat.scroller.Inner);
+            pooledBubble.transform.localScale = Vector3.one;
+            if (onLeft)
+            {
+                pooledBubble.SetLeft();
+            }
+            else
+            {
+                pooledBubble.SetRight();
+            }
+
+            pooledBubble.SetCosmetics(basePlayer);
+            pooledBubble.NameText.text = nameText;
+            pooledBubble.NameText.color = Color.white;
+            pooledBubble.NameText.ForceMeshUpdate(true, true);
+            pooledBubble.votedMark.enabled = false;
+            pooledBubble.Xmark.enabled = false;
+            pooledBubble.TextArea.text = message;
+            pooledBubble.TextArea.ForceMeshUpdate(true, true);
+            pooledBubble.Background.size = new Vector2(5.52f,
+                0.2f + pooledBubble.NameText.GetNotDumbRenderedHeight() + pooledBubble.TextArea.GetNotDumbRenderedHeight());
+            pooledBubble.MaskArea.size = pooledBubble.Background.size - new Vector2(0, 0.03f);
+
+            if (altColors)
+            {
+                pooledBubble.Background.color = Color.black;
+                pooledBubble.TextArea.color = Color.white;
+            }
+
+            pooledBubble.AlignChildren();
+            chat.AlignAllBubbles();
+            if (chat is { IsOpenOrOpening: false, notificationRoutine: null })
+            {
+                chat.notificationRoutine = chat.StartCoroutine(chat.BounceDot());
+            }
+
+            if (showHeadsup && !chat.IsOpenOrOpening)
+            {
+                SoundManager.Instance.PlaySound(chat.messageSound, false).pitch =
+                    0.5f + basePlayer.Object.PlayerId / 15f;
+                chat.chatNotification.SetUp(basePlayer.Object, message);
+            }
+        }
 
         public static void shareRealTasks(MessageReader reader)
         {
@@ -1436,8 +1486,7 @@ namespace TheOtherRoles
                     if (pva.VotedForId != targetId) continue;
                     pva.UnsetVote();
                     var voteAreaPlayer = Helpers.playerById(pva.PlayerId);
-                    if (!voteAreaPlayer.AmOwner) continue;
-                    MeetingHud.Instance.ClearVote(PlayerControl.LocalPlayer.PlayerId, true);
+                    MeetingHud.Instance.ClearVote(pva.PlayerId, voteAreaPlayer.AmOwner);
                 }
 
                 if (AmongUsClient.Instance.AmHost)

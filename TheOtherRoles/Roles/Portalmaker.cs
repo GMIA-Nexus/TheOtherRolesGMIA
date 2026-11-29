@@ -76,7 +76,7 @@ public class Portalmaker : RoleBase<Portalmaker>
                     msg += logShowsTime ? string.Format(ModTranslation.getString("portalmakerLogTime"), (int)timeBeforeMeeting) : "";
                     msg = msg + string.Format(ModTranslation.getString("portalmakerLogName"), entry.name, entry.startingRoom, entry.endingRoom);
                 }
-                FastDestroyableSingleton<HudManager>.Instance.Chat.AddChat(player, $"{msg}", false);
+                RPCProcedure.AddFakeChat(player.Data, Helpers.cs(color, ModTranslation.getString("portalmakerInfoText")), $"{msg}");
             }
         }
     }
