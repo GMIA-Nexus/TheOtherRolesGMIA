@@ -38,6 +38,8 @@
 		<EmbeddedResource Include="Resources\**" Exclude="Resources\AssetsBundle\assetsbundle-Android" Condition="'$(Platform)' == 'Android'" />
 
 		<EmbeddedResource Include="Resources\**" Exclude="Resources\AssetsBundle\assetsbundle-Windows" Condition="'$(Platform)' == 'Windows'" />
+
+        <EmbeddedResource Include="Resources\**" Exclude="Resources\AssetsBundle\assetsbundle-iOS" Condition="'$(Platform)' == 'iOS'" />
 	</ItemGroup>
 
 	<ItemGroup>
