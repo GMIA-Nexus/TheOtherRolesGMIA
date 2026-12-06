@@ -23,9 +23,9 @@ namespace TheOtherRoles.Modules
             {
 #if WINDOWS
                 var AssetBundleStream = dll.GetManifestResourceStream("TheOtherRoles.Resources.AssetsBundle.assetsbundle-Windows");
-#elif ANDROID
-                var AssetBundleStream = dll.GetManifestResourceStream("TheOtherRoles.Resources.AssetsBundle.assetsbundle-Android");
 #elif iOS
+                var AssetBundleStream = dll.GetManifestResourceStream("TheOtherRoles.Resources.AssetsBundle.assetsbundle-iOS");
+#elif ANDROID
                 var AssetBundleStream = dll.GetManifestResourceStream("TheOtherRoles.Resources.AssetsBundle.assetsbundle-Android");
 #endif
 
