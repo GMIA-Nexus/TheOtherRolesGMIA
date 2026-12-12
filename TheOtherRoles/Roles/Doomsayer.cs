@@ -111,7 +111,7 @@ namespace TheOtherRoles.Roles
                     MeetingOverlayHolder.RegisterOverlay(TORGUIContextEngine.API.VerticalHolder(GUIAlignment.Left,
                     new TORGUIText(GUIAlignment.Left, TORGUIContextEngine.API.GetAttribute(AttributeAsset.OverlayTitle), new TranslateTextComponent("doomsayerInfo")),
                     new TORGUIText(GUIAlignment.Left, TORGUIContextEngine.API.GetAttribute(AttributeAsset.OverlayContent), new RawTextComponent(msg)))
-                    , MeetingOverlayHolder.IconsSprite[2], color);
+                    , MeetingOverlayHolder.IconsSprite[5], color);
                 RPCProcedure.AddFakeChat(player.Data, Helpers.cs(color, ModTranslation.getString("doomsayerInfo")), msg);
             }
         }

@@ -2269,6 +2269,11 @@ namespace TheOtherRoles
         public static bool checkSuspendAction(PlayerControl player, PlayerControl target)
         {
             if (player == null || target == null) return false;
+            foreach (var lookout in Lookout.players)
+            {
+                if (lookout.player != player && lookout.watched.ContainsKey(target.PlayerId))
+                    Lookout.RpcObserve.Invoke((lookout.player.PlayerId, player.PlayerId, target.PlayerId));
+            }
             if (Veteran.players.Any(x => x.player == target && x.alertActive))
             {
                 if (isEvil(player))

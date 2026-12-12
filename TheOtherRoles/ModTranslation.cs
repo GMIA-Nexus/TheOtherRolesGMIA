@@ -14,6 +14,7 @@ namespace TheOtherRoles
     {
         public static int defaultLanguage = (int)SupportedLangs.English;
         public static Dictionary<string, Dictionary<int, string>> stringData;
+        static private List<(TMPro.TextMeshPro text, string translationKey)> realtimeUpdateTexts = [];
         private const string blankText = "[BLANK]";
 
         public static void Load()
@@ -83,6 +84,17 @@ namespace TheOtherRoles
 
             return key;
         }
+
+        public static void UpdateRealtimeTexts()
+        {
+            realtimeUpdateTexts.RemoveAll(entry => {
+                if (!entry.text) return true;
+                entry.text.text = getString(entry.translationKey);
+                return false;
+            });
+        }
+
+        internal static void RegisterRealtimeText(TMPro.TextMeshPro text, string translationKey) => realtimeUpdateTexts.Add((text, translationKey));
     }
 
     public class EastAsianFontChanger
@@ -142,6 +154,7 @@ namespace TheOtherRoles
     {
         static void Postfix()
         {
+            ModTranslation.UpdateRealtimeTexts();
             EastAsianFontChanger.ReflectFallBackFont();
         }
     }

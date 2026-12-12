@@ -178,6 +178,7 @@ namespace TheOtherRoles.Patches {
             crewSettings.Add((byte)RoleId.Archaeologist, CustomOptionHolder.archaeologistSpawnRate.data);
             crewSettings.Add((byte)RoleId.Collator, CustomOptionHolder.collatorSpawnRate.data);
             crewSettings.Add((byte)RoleId.Jailor, CustomOptionHolder.jailorSpawnRate.data);
+            crewSettings.Add((byte)RoleId.Lookout, CustomOptionHolder.lookoutSpawnRate.data);
             if (impostors.Count > 1) {
                 // Only add Spy if more than 1 impostor as the spy role is otherwise useless
                 crewSettings.Add((byte)RoleId.Spy, CustomOptionHolder.spySpawnRate.data);

@@ -111,6 +111,7 @@ namespace TheOtherRoles
         public static RoleInfo archaeologist = new("archaeologist", Archaeologist.color, RoleId.Archaeologist);
         public static RoleInfo collator = new("collator", Collator.color, RoleId.Collator);
         public static RoleInfo jailor = new("jailor", Jailor.color, RoleId.Jailor);
+        public static RoleInfo lookout = new("lookout", Lookout.color, RoleId.Lookout);
         public static RoleInfo evilYasuna = new("evilYasuna", Palette.ImpostorRed, RoleId.EvilYasuna);
         public static RoleInfo opportunist = new("opportunist", Opportunist.color, RoleId.Opportunist, true);
         public static RoleInfo chainshifter = new("corruptedShifter", Shifter.color, RoleId.Shifter, true);
@@ -178,7 +179,8 @@ namespace TheOtherRoles
             evilHacker,
             blackmailer,
             archaeologist,
-            collator
+            collator,
+            lookout
         ];
 
         public static List<RoleInfo> Body =
@@ -360,6 +362,7 @@ namespace TheOtherRoles
             archaeologist,
             collator,
             jailor,
+            lookout,
             bloody,
             antiTeleport,
             tiebreaker,
@@ -439,6 +442,7 @@ namespace TheOtherRoles
             if (p.isRole(RoleId.Veteran)) infos.Add(veteran);
             if (p.isRole(RoleId.Sherlock)) infos.Add(sherlock);
             if (p.isRole(RoleId.Sprinter)) infos.Add(sprinter);
+            if (p.isRole(RoleId.Lookout)) infos.Add(lookout);
             if (Yasuna.isYasuna(p.PlayerId)) infos.Add(p.Data.Role.IsImpostor ? evilYasuna : yasuna);
             if (p.isRole(RoleId.Moriarty)) infos.Add(moriarty);
             if (p.isRole(RoleId.JekyllAndHyde)) infos.Add(jekyllAndHyde);

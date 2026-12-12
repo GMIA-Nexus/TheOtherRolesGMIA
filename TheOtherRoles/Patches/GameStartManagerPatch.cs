@@ -18,6 +18,25 @@ namespace TheOtherRoles.Patches {
         private static bool versionSent = false;
         private static string lobbyCodeText = "";
 
+        [HarmonyPatch(typeof(PlayerPhysics._CoSpawnPlayer_d__42), "MoveNext")]
+        public class PlayerPhysics_CoSpawnPlayer_d_Patch
+        {
+            public static void Postfix()
+            {
+                if (PlayerControl.LocalPlayer != null)
+                {
+                    Helpers.shareGameVersion();
+                }
+                GameStartManagerUpdatePatch.sendGamemode = true;
+
+                if (PlayerControl.LocalPlayer != null && AmongUsClient.Instance.AmHost)
+                {
+                    GameManager.Instance.LogicOptions.SyncOptions();
+                    CustomOption.ShareOptionSelections();
+                }
+            }
+        }
+
         [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.CoFindGameInfoFromCodeAndJoin))]
         public class JoinGameLoadingPatch
         {
@@ -294,6 +313,14 @@ namespace TheOtherRoles.Patches {
                 bool continueStart = true;
 
                 if (AmongUsClient.Instance.AmHost) {
+                    if (TORMapOptions.gameMode == CustomGamemodes.FreePlay)
+                    {
+                        if (PlayerControl.AllPlayerControls.Count == 1)
+                        {
+                            var numDummies = CustomOptionHolder.freePlayGameModeNumDummies != null ? (int)CustomOptionHolder.freePlayGameModeNumDummies.getFloat() : 0;
+                            for (int i = 0; i < numDummies; i++) CustomGameModes.FreePlayGM.SpawnDummy();
+                        }
+                    }
                     foreach (InnerNet.ClientData client in AmongUsClient.Instance.allClients.GetFastEnumerator()) {
                         if (client.Character == null) continue;
                         var dummyComponent = client.Character.GetComponent<DummyBehaviour>();

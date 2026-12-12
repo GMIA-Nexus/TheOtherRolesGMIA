@@ -57,6 +57,7 @@ namespace TheOtherRoles
         Cleaner,
         Warlock,
         SecurityGuard,
+        Lookout,
         Arsonist,
         EvilGuesser,
         NiceGuesser,
@@ -298,6 +299,8 @@ namespace TheOtherRoles
                 MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, 128, shouldBeReliable ? SendOption.Reliable : SendOption.None, -1);
                 writer.Write(hash);
                 sender.Invoke(writer);
+                if (writer.Length > 1000)
+                    TheOtherRolesPlugin.Logger.LogWarning($"RPC '{name}' is {writer.Length} bytes and may disconnect clients with \"Message too long\".");
                 AmongUsClient.Instance.FinishRpcImmediately(writer);
 
                 try
@@ -731,25 +734,34 @@ namespace TheOtherRoles
 
         public static void HandleShareFilterOptions(byte numberOfOptions, MessageReader reader)
         {
-            for (int i = 0; i < numberOfOptions; i++)
+            try
             {
-                uint optionId = reader.ReadPackedUInt32();
-                string filterText = reader.ReadString();
-                var filterOpt = CustomOption.options.OfType<CustomFilterOption>().FirstOrDefault(o => o.id == (int)optionId);
-                if (filterOpt == null) continue;
-
-                filterOpt.filterSelection.Clear();
-                if (!string.IsNullOrWhiteSpace(filterText))
+                for (int i = 0; i < numberOfOptions; i++)
                 {
-                    var names = filterText.Split(',').Where(s => !string.IsNullOrWhiteSpace(s));
-                    foreach (var name in names)
+                    uint optionId = reader.ReadPackedUInt32();
+                    byte roleCount = reader.ReadByte();
+
+                    // Read the whole entry even if the option is unknown, so the stream stays aligned.
+                    List<RoleInfo> roles = new(roleCount);
+                    for (int j = 0; j < roleCount; j++)
                     {
-                        var role = RoleInfo.allRoleInfos.FirstOrDefault(r => r.nameKey == name);
-                        if (role != null) filterOpt.filterSelection.Add(role);
+                        byte roleIndex = reader.ReadByte();
+                        if (roleIndex < RoleInfo.allRoleInfos.Count)
+                            roles.Add(RoleInfo.allRoleInfos[roleIndex]);
                     }
+
+                    var filterOpt = CustomOption.options.OfType<CustomFilterOption>().FirstOrDefault(o => o.id == (int)optionId);
+                    if (filterOpt == null) continue;
+
+                    filterOpt.filterSelection.Clear();
+                    filterOpt.filterSelection.AddRange(roles);
                 }
+                HelpMenu.OnUpdateOptions();
             }
-            HelpMenu.OnUpdateOptions();
+            catch (Exception e)
+            {
+                TheOtherRolesPlugin.Logger.LogError("Error while deserializing filter options: " + e.Message);
+            }
         }
 
         public static void forceEnd() {
@@ -2023,9 +2035,31 @@ namespace TheOtherRoles
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.HandleRpc))]
     class RPCHandlerPatch
     {
+        // 128 is used by RPCRouter, the other values by the legacy CustomRPC switch below.
+        static readonly HashSet<byte> OwnRpcIds = BuildOwnRpcIds();
+
+        static HashSet<byte> BuildOwnRpcIds()
+        {
+            HashSet<byte> ids = new() { 128 };
+            foreach (CustomRPC rpc in Enum.GetValues(typeof(CustomRPC)))
+                ids.Add((byte)rpc);
+            return ids;
+        }
+
         static bool Prefix(PlayerControl __instance, [HarmonyArgument(0)] byte callId, [HarmonyArgument(1)] MessageReader reader)
         {
             if (AntiCheat.RpcSafe(__instance, callId, reader)) return false;
+
+            // Handle our own ids before vanilla runs. Vanilla forwards unknown ids to
+            // PlayerControl.HandleRoleRpc, which dereferences Data.Role. In the lobby, or
+            // while a client is still spawning, no role exists yet, so that threw a
+            // NullReferenceException and the packet was lost before our code could read it.
+            if (OwnRpcIds.Contains(callId))
+            {
+                HandleCustomRpc(callId, reader);
+                return false;
+            }
+
             return true;
         }
 
@@ -2043,7 +2077,7 @@ namespace TheOtherRoles
             }
         }
 
-        static void Postfix([HarmonyArgument(0)]byte callId, [HarmonyArgument(1)]MessageReader reader)
+        static void HandleCustomRpc(byte callId, MessageReader reader)
         {
             if (callId == 128) ReceiveMessage(reader);
             byte packetId = callId;

@@ -117,6 +117,7 @@ namespace TheOtherRoles
         public static CustomButton medicVitalsButton;
         public static CustomButton zephyrButton;
         public static CustomButton jailorButton;
+        private static CustomButton lookoutButton;
         public static CustomButton doomsayerButton;
         public static CustomButton yandereButton;
         public static CustomButton baitButton;
@@ -163,6 +164,7 @@ namespace TheOtherRoles
         public static TMPro.TMP_Text zephyrUsesText;
         public static TMPro.TMP_Text collatorUsesText;
         public static TMPro.TMP_Text jailorUsesText;
+        public static TMPro.TMP_Text lookoutUsesText;
         public static TMPro.TMP_Text baitUsesText;
         public static TMPro.TMP_Text akujoTimeRemainingText;
         public static TMPro.TMP_Text akujoHonmeiText;
@@ -249,6 +251,7 @@ namespace TheOtherRoles
             doomsayerButton.MaxTimer = Doomsayer.cooldown;
             collatorButton.MaxTimer = Collator.cooldown;
             jailorButton.MaxTimer = Jailor.cooldown;
+            lookoutButton.MaxTimer = Lookout.cooldown;
             foreach (var button in fortuneTellerButtons)
             {
                 button.MaxTimer = 0f;
@@ -584,8 +587,10 @@ namespace TheOtherRoles
                     bool promotedDeputy = PlayerControl.LocalPlayer.isRole(RoleId.Sheriff);
                     byte targetId = 0;
                     targetId = promotedDeputy ? Sheriff.local.currentTarget.PlayerId : Deputy.local.currentTarget.PlayerId;  // If the deputy is now the sheriff, sheriffs target, else deputies target
+                    var target = Helpers.playerById(targetId);
+                    Helpers.checkSuspendAction(PlayerControl.LocalPlayer, target);
 
-                    if (Helpers.isEvil(Helpers.playerById(targetId)))
+                    if (Helpers.isEvil(target))
                         _ = new StaticAchievementToken("deputy.common1");
 
                     Deputy.Handcuff.Invoke(targetId);
@@ -705,6 +710,7 @@ namespace TheOtherRoles
                 () => {
                     medicShieldButton.Timer = 0f;
 
+                    Helpers.checkSuspendAction(PlayerControl.LocalPlayer, Medic.local.currentTarget);
                     if (!Helpers.isEvil(Medic.local.currentTarget))
                         _ = new StaticAchievementToken("medic.common1");
 
@@ -816,7 +822,7 @@ namespace TheOtherRoles
             baitButton = new CustomButton(
                 () =>
                 {
-                    Bait.Emit.Invoke(PlayerControl.LocalPlayer.PlayerId); ;
+                    Bait.Emit.Invoke(PlayerControl.LocalPlayer.PlayerId);
                     baitButton.Timer = baitButton.MaxTimer;
                     Bait.local.numUses--;
                     _ = new StaticAchievementToken("bait.common2");
@@ -1116,6 +1122,7 @@ namespace TheOtherRoles
             // Tracker button
             trackerTrackPlayerButton = new CustomButton(
                 () => {
+                    Helpers.checkSuspendAction(PlayerControl.LocalPlayer, Tracker.local.currentTarget);
                     if (Tracker.local.currentTarget.Data.Role.IsImpostor)
                         _ = new StaticAchievementToken("tracker.common1");
 
@@ -1738,9 +1745,6 @@ namespace TheOtherRoles
             evilHackerCreatesMadmateButton = new CustomButton(
                 () =>
                 {
-                    /*
-                     * creates madmate
-                     */
                     if (Helpers.checkSuspendAction(PlayerControl.LocalPlayer, EvilHacker.local.currentTarget)) return;
                     EvilHacker.CreatesMadmate.Invoke((EvilHacker.local.currentTarget.PlayerId, PlayerControl.LocalPlayer.PlayerId));
                     _ = new StaticAchievementToken("evilHacker.common1");
@@ -1823,6 +1827,7 @@ namespace TheOtherRoles
             collatorButton = new CustomButton(
                 () => {
                     var sample = Collator.local.currentTarget;
+                    Helpers.checkSuspendAction(PlayerControl.LocalPlayer, sample);
                     var info = RoleInfo.getRoleInfoForPlayer(sample, false, true).FirstOrDefault();
 
                     if ((sample.hasModifier(RoleId.Madmate) || sample.hasModifier(RoleId.CreatedMadmate)) && !Collator.madmateAsCrew)
@@ -1859,6 +1864,7 @@ namespace TheOtherRoles
 
             jailorButton = new CustomButton(
                 () => {
+                    Helpers.checkSuspendAction(PlayerControl.LocalPlayer, Jailor.local.currentTarget);
                     jailorButton.Timer = jailorButton.MaxTimer;
                     Jailor.Jail.Invoke((PlayerControl.LocalPlayer.PlayerId, Jailor.local.currentTarget.PlayerId));
                     Jailor.local.currentTarget = null;
@@ -1884,6 +1890,39 @@ namespace TheOtherRoles
                 abilityTexture: CustomButton.ButtonLabelType.UseButton
             );
             jailorUsesText = jailorButton.ShowUsesIcon(3);
+
+            lookoutButton = new CustomButton(
+                () => {
+                    if (Lookout.local.currentTarget != null)
+                    {
+                        Helpers.checkSuspendAction(PlayerControl.LocalPlayer, Lookout.local.currentTarget);
+                        Lookout.RpcWatch.Invoke((PlayerControl.LocalPlayer.PlayerId, Lookout.local.currentTarget.PlayerId));
+                        _ = new StaticAchievementToken("lookout.common1");
+                        _ = new StaticAchievementToken("lookout.challenge2");
+                        lookoutButton.Timer = lookoutButton.MaxTimer;
+                    }
+                },
+                () => { return PlayerControl.LocalPlayer.isRole(RoleId.Lookout) && Lookout.local.remainingWatches > 0 && !PlayerControl.LocalPlayer.Data.IsDead; },
+                () =>
+                {
+                    if (lookoutUsesText != null)
+                    {
+                        if (Lookout.local.remainingWatches > 0)
+                            lookoutUsesText.text = $"{Lookout.local.remainingWatches}";
+                        else
+                            lookoutUsesText.text = "";
+                    }
+                    return Lookout.local.currentTarget && PlayerControl.LocalPlayer.CanMove;
+                },
+                () => { lookoutButton.Timer = lookoutButton.MaxTimer; },
+                Lookout.getButtonSprite(),
+                CustomButton.ButtonPositions.lowerRowRight,
+                __instance,
+                KeyCode.F,
+                buttonText: ModTranslation.getString("LookoutText"),
+                abilityTexture: CustomButton.ButtonLabelType.UseButton
+            );
+            lookoutUsesText = lookoutButton.ShowUsesIcon(3);
 
             // Eraser erase button
             eraserButton = new CustomButton(
@@ -2836,6 +2875,7 @@ namespace TheOtherRoles
             noisemakerButton = new CustomButton(
                 () =>
                 {
+                    Helpers.checkSuspendAction(PlayerControl.LocalPlayer, Noisemaker.local.currentTarget);
                     Noisemaker.SetSounded.Invoke((Noisemaker.local.currentTarget.PlayerId, PlayerControl.LocalPlayer.PlayerId));
                     Noisemaker.local.numSound--;
                     noisemakerButton.Timer = noisemakerButton.MaxTimer;
@@ -3786,6 +3826,10 @@ namespace TheOtherRoles
                     if (Medium.showQuestionTarget) Medium.Question.Invoke((Medium.local.target.player.PlayerId, PlayerControl.LocalPlayer.PlayerId));
                     string msg = Medium.local.getInfo(Medium.local.target.player, Medium.local.target.killerIfExisting, Medium.local.target.deathReason);
                     RPCProcedure.AddFakeChat(PlayerControl.LocalPlayer.Data, Helpers.cs(Medium.color, ModTranslation.getString("mediumInfoText")), msg);
+                    MeetingOverlayHolder.RegisterOverlay(TORGUIContextEngine.API.VerticalHolder(GUIAlignment.Left,
+                        new TORGUIText(GUIAlignment.Left, TORGUIContextEngine.API.GetAttribute(AttributeAsset.OverlayTitle), new TranslateTextComponent("mediumInfoText")),
+                        new TORGUIText(GUIAlignment.Left, TORGUIContextEngine.API.GetAttribute(AttributeAsset.OverlayContent), new RawTextComponent(msg)))
+                        , MeetingOverlayHolder.IconsSprite[3], Medium.color);
 
                     // Ghost Info
                     MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.ShareGhostInfo, Hazel.SendOption.Reliable, -1);
@@ -4437,13 +4481,6 @@ namespace TheOtherRoles
                __instance,
                KeyCode.Q
                );
-
-            // Trapper Charges
-            //trapperChargesText = GameObject.Instantiate(trapperButton.actionButton.cooldownTimerText, trapperButton.actionButton.cooldownTimerText.transform.parent);
-            //trapperChargesText.text = "";
-            //trapperChargesText.enableWordWrapping = false;
-            //trapperChargesText.transform.localScale = Vector3.one * 0.5f;
-            //trapperChargesText.transform.localPosition += new Vector3(-0.05f, 0.7f, 0);
 
             zoomOutButton = new CustomButton(
                 () =>

@@ -161,14 +161,46 @@ namespace TheOtherRoles {
             AmongUsClient.Instance.FinishRpcImmediately(writer);
         }
 
+        /// <summary>
+        /// Serializes the selected roles of a filter as indices into <see cref="RoleInfo.allRoleInfos"/>.
+        /// Role name strings made a single filter message grow past the maximum packet size
+        /// (each filter can contain every role), which disconnected joining clients with
+        /// "Socket exception while reading data: Message too long".
+        /// </summary>
+        private static List<byte> GetFilterIndices(CustomFilterOption option)
+        {
+            List<byte> indices = new();
+            foreach (RoleInfo role in option.filterSelection)
+            {
+                int index = RoleInfo.allRoleInfos.IndexOf(role);
+                if (index < 0 || index > byte.MaxValue)
+                {
+                    TheOtherRolesPlugin.Logger.LogWarning($"Filter option {option.id} contains a role ({role.nameKey}) that cannot be synced.");
+                    continue;
+                }
+                indices.Add((byte)index);
+            }
+            return indices;
+        }
+
+        private static void WriteFilterOptions(MessageWriter writer, IReadOnlyList<(CustomFilterOption option, List<byte> indices)> entries, int start, int count)
+        {
+            writer.Write((byte)count);
+            for (int i = start; i < start + count; i++)
+            {
+                (CustomFilterOption option, List<byte> indices) = entries[i];
+                writer.WritePacked((uint)option.id);
+                writer.Write((byte)indices.Count);
+                foreach (byte index in indices)
+                    writer.Write(index);
+            }
+        }
+
         public static void ShareFilterOptionChange(uint optionId)
         {
             if (options.FirstOrDefault(x => x.id == optionId) is not CustomFilterOption filterOpts) return;
             var writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.ShareFilterOptions, SendOption.Reliable, -1);
-            writer.Write((byte)1);
-            writer.WritePacked(optionId);
-            string dataStr = string.Join(",", filterOpts.filterSelection.Select(r => r.nameKey));
-            writer.Write(dataStr);
+            WriteFilterOptions(writer, new[] { (filterOpts, GetFilterIndices(filterOpts)) }, 0, 1);
             AmongUsClient.Instance.FinishRpcImmediately(writer);
         }
 
@@ -177,7 +209,7 @@ namespace TheOtherRoles {
             var optionsList = new List<CustomOption>(CustomOption.options);
             while (optionsList.Any())
             {
-                byte amount = (byte) Math.Min(optionsList.Count, 200); // takes less than 3 bytes per option on average
+                byte amount = (byte) Math.Min(optionsList.Count, 100); // keep each packet well below the transport's message limit
                 var writer = AmongUsClient.Instance!.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.ShareOptions, SendOption.Reliable, -1);
                 writer.Write(amount);
                 for (int i = 0; i < amount; i++)
@@ -190,16 +222,31 @@ namespace TheOtherRoles {
                 AmongUsClient.Instance.FinishRpcImmediately(writer);
             }
 
-            var filterWriter = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.ShareFilterOptions, SendOption.Reliable, -1);
-            var filterOpts = options.OfType<CustomFilterOption>().ToList();
-            filterWriter.Write((byte)filterOpts.Count);
-            foreach (var opt in filterOpts)
+            var filterOpts = options.OfType<CustomFilterOption>()
+                .Select(opt => (option: opt, indices: GetFilterIndices(opt)))
+                .ToList();
+
+            // Do not put every filter into one RPC. Previously each filter was sent as a
+            // comma separated list of all role names, making a single message of >10 KB
+            // and disconnecting the second player with "Message too long".
+            const int maxFilterPayload = 700;
+            int cursor = 0;
+            while (cursor < filterOpts.Count)
             {
-                filterWriter.WritePacked((uint)opt.id);
-                string dataStr = string.Join(",", opt.filterSelection.Select(r => r.nameKey));
-                filterWriter.Write(dataStr);
+                int start = cursor;
+                int payload = 0;
+                while (cursor < filterOpts.Count)
+                {
+                    int entrySize = 6 + filterOpts[cursor].indices.Count;
+                    if (cursor > start && payload + entrySize > maxFilterPayload) break;
+                    payload += entrySize;
+                    cursor++;
+                }
+
+                var filterWriter = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.ShareFilterOptions, SendOption.Reliable, -1);
+                WriteFilterOptions(filterWriter, filterOpts, start, cursor - start);
+                AmongUsClient.Instance.FinishRpcImmediately(filterWriter);
             }
-            AmongUsClient.Instance.FinishRpcImmediately(filterWriter);
         }
 
         public static bool ShouldBeEnabled(CustomOption option)

@@ -8030,6 +8030,42 @@
         "0": "Max Pair Of Shuffled Players",
         "13": "\u6700\u5927\u6837\u8c8c\u6539\u53d8\u5bf9\u6570"
     },
+    "lookout": {
+        "0": "Lookout",
+        "13": "\u77ad\u671b\u8005"
+    },
+    "lookoutIntroDesc": {
+        "0": "Keep your eyes wide open",
+        "13": "\u4ed4\u7ec6\u89c2\u5bdf\u8239\u5458\u7684\u52a8\u5411"
+    },
+    "lookoutShortDesc": {
+        "0": "Watch other Crewmates",
+        "13": "\u4ed4\u7ec6\u89c2\u5bdf\u8239\u5458"
+    },
+    "lookoutWatchCooldown": {
+        "0": "Lookout Watch Cooldown",
+        "13": "\u77ad\u671b\u8005\u7aa5\u6d4b\u51b7\u5374\u65f6\u95f4"
+    },
+    "lookoutNumberOfWatches": {
+        "0": "Maximum Number Of Players That Can Be Watched",
+        "13": "\u77ad\u671b\u8005\u6700\u5927\u53ef\u7aa5\u6d4b\u73a9\u5bb6\u6570\u91cf"
+    },
+    "lookoutResetTargets": {
+        "0": "Reset Watches Each Round",
+        "13": "\u6bcf\u8f6e\u4f1a\u8bae\u91cd\u7f6e\u7aa5\u6d4b\u76ee\u6807"
+    },
+    "lookoutInfoText": {
+        "0": "Lookout Info",
+        "13": "\u77ad\u671b\u8005\u4fe1\u606f"
+    },
+    "lookoutNoInteraction": {
+        "0": "No players interacted with {0}",
+        "13": "\u6ca1\u6709\u73a9\u5bb6\u4e0e{0}\u4ea4\u4e92"
+    },
+    "lookoutRoleInteraction": {
+        "0": "Roles seen interacting with {0}:\n",
+        "13": "\u4e0e{0}\u4ea4\u4e92\u7684\u804c\u4e1a\u6709\uff1a\n"
+    },
     "colorSalmon": {
         "0": "Salmon",
         "11": "\u30b5\u30fc\u30e2\u30f3",
@@ -8651,6 +8687,10 @@
         "13": "\u541e\u566c",
         "14": "\u541e\u566c"
     },
+    "LookoutText": {
+        "0": "Watch",
+        "13": "\u7aa5\u6d4b"
+    },
     "jesterFullDesc": {
         "0": "The Jester does not have any tasks.\nThey win the game if they get ejected during a meeting.",
         "11": "\u30fb\u4eba\u72fc\u3067\u3044\u3046\u300e\u3066\u308b\u3066\u308b\u300f\n\u30fb\u306a\u306b\u3082\u80fd\u529b\u3092\u6301\u305f\u306a\u3044\n\u30fb\u81ea\u8eab\u304c\u540a\u3089\u308c\u305f\u3068\u304d\u306b\u52dd\u5229\u3059\u308b",
@@ -9209,6 +9249,10 @@
         "11": "\u30fb\u4e8c\u4eba\u306e\u30d7\u30ec\u30a4\u30e4\u30fc\u3092\u30bf\u30fc\u30b2\u30c3\u30c8\u3068\u3057\u3066\u9078\u3076\u3053\u3068\u304c\u3067\u304d\u3001\u4e8c\u4eba\u306e\u4f4d\u7f6e\u3092\u5165\u308c\u66ff\u3048\u308b\u3053\u3068\u304c\u3067\u304d\u308b",
         "13": "\u4f20\u9001\u5e08\u662f\u4e00\u4e2a\u8239\u5458\u804c\u4e1a\uff0c\u4ed6\u53ef\u4ee5\u9009\u4e2d\u4e24\u4e2a\u76ee\u6807\u73a9\u5bb6\uff0c\u7b49\u5230\u51b7\u5374\u7ed3\u675f\u540e\uff0c\u4f20\u9001\u5e08\u53ef\u4ee5\u4ea4\u6362\u4e24\u4e2a\u73a9\u5bb6\u7684\u4f4d\u7f6e\u3002",
         "14": "\u50b3\u9001\u5e2b\u662f\u4e00\u500b\u8239\u54e1\u8077\u696d\uff0c\u4ed6\u53ef\u4ee5\u9078\u4e2d\u5169\u500b\u76ee\u6a19\u73a9\u5bb6\uff0c\u7b49\u5230\u51b7\u537b\u7d50\u675f\u5f8c,\n\u50b3\u9001\u5e2b\u53ef\u4ee5\u4ea4\u63db\u5169\u500b\u73a9\u5bb6\u7684\u4f4d\u7f6e\u3002"
+    },
+    "lookoutFullDesc": {
+        "0": "The Lookout is a Crewmate that can watch other players during rounds.\nDuring meetings they will see all roles who interact with each watched player.\nThese interactions exclude kills and indirect interactions like teleporting or dragging dead bodies.",
+        "13": "\u77ad\u671b\u8005\u662f\u4e00\u4e2a\u53ef\u4ee5\u7aa5\u6d4b\u5176\u4ed6\u73a9\u5bb6\u7684\u8239\u5458\u804c\u4e1a\u3002\n\u884c\u52a8\u9636\u6bb5\uff0c\u77ad\u671b\u8005\u53ef\u4ee5\u9009\u62e9\u82e5\u5e72\u73a9\u5bb6\u7aa5\u6d4b\uff0c\u5e76\u5728\u4f1a\u8bae\u4e2d\u5f97\u77e5\u4e0e\u88ab\u7aa5\u6d4b\u7684\u73a9\u5bb6\u4ea4\u4e92\u7684\u804c\u4e1a\u3002\n\u8fd9\u91cc\u7684\u4ea4\u4e92\u6392\u9664\u4e00\u5207\u51fb\u6740\u548c\u975e\u76f4\u63a5\u4ea4\u4e92\uff0c\u6bd4\u5982\u4f20\u9001\u6216\u62d6\u62fd\u5c38\u4f53\u3002"
     },
     "noisemakerFullDesc": {
         "0": "The Noisemaker is a Crewmate who can select another player as their target.\nIf their target is killed, a certain group of players will get notified of the target's death by an arrow similar to the original Noisemaker arrow in the Vanilla game.\nDepending on the options, the group of players might be the Noisemaker themselves, all Crewmates or everyone.",
@@ -10824,6 +10868,38 @@
         "13": "\u628a\u90aa\u6076\u6536\u8d70!",
         "14": "\u90aa\u60e1\u9000\u6563!"
     },
+    "lookoutcommon1AchievementGoal": {
+        "0": "Watch A Player",
+        "13": "\u7aa5\u6d4b\u4e00\u540d\u73a9\u5bb6"
+    },
+    "lookoutcommon1AchievementTitle": {
+        "0": "Hmm...Interesting",
+        "13": "\u6709\u70b9\u610f\u601d..."
+    },
+    "lookoutanother1AchievementGoal": {
+        "0": "Receive No Information From A Watched Player",
+        "13": "\u6ca1\u80fd\u4ece\u4e00\u540d\u73a9\u5bb6\u4e0a\u83b7\u53d6\u4fe1\u606f"
+    },
+    "lookoutanother1AchievementTitle": {
+        "0": "I Claim Him Clear",
+        "13": "\u6211\u8ba4\u4e3a\u4ed6\u662f\u6e05\u767d\u7684"
+    },
+    "lookoutchallengeAchievementGoal": {
+        "0": "Receive A Log With An Impostor Role",
+        "13": "\u4ece\u4e00\u540d\u73a9\u5bb6\u8eab\u4e0a\u83b7\u53d6\u5185\u9b3c\u7684\u4ea4\u4e92\u4fe1\u606f"
+    },
+    "lookoutchallengeAchievementTitle": {
+        "0": "You Are Dangerous, Sir",
+        "13": "\u5148\u751f, \u6050\u6015\u60a8\u6709\u70b9\u5371\u9669"
+    },
+    "lookoutchallenge2AchievementGoal": {
+        "0": "Watch 50 Players",
+        "13": "\u7aa5\u6d4b50\u540d\u73a9\u5bb6"
+    },
+    "lookoutchallenge2AchievementTitle": {
+        "0": "As Far As I'm Concerned...",
+        "13": "\u636e\u6211\u6240\u77e5..."
+    },
     "mafiosochallengeFlavor": {
         "0": "\"His loyalty was violence and his business was final\"",
         "13": "\"\u58eb\u8c07\u6d82\u8349\u83bd\uff0c\u5c06\u519b\u7a7a\u5c14\u4e3a\u3002\"",
@@ -12396,7 +12472,7 @@
         "13": "\u4ee5\u75c5\u4eba\u526f\u804c\u4e1a\u81f3\u5c11\u88ab\u51fb\u674050\u6b21"
     },
     "diseasedchallengeAchievementTitle": {
-        "0": "Distressed.. Diseased..",
+        "0": "Distressed... Diseased...",
         "13": "\u65e0\u80fd\u7684\u75c5\u4eba"
     },
     "hintHelpInGameTitle": {
@@ -13447,6 +13523,10 @@
         "0": "The Teleporter can swap the positions of two players.",
         "13": "\u53ef\u4ee5\u4ea4\u6362\u4e24\u540d\u73a9\u5bb6\u4f4d\u7f6e\u3002",
         "14": "\u53ef\u4ee5\u4ea4\u63db\u5169\u540d\u73a9\u5bb6\u7684\u4f4d\u7f6e"
+    },
+    "lookoutBlurb": {
+        "0": "The Lookout can watch players each round.\nThey will know the roles of the players that have interacted with the watched players.",
+        "13": "\u53ef\u4ee5\u7aa5\u6d4b\u73a9\u5bb6\u5e76\u5f97\u77e5\u4e0e\u7aa5\u6d4b\u5bf9\u8c61\u4ea4\u4e92\u7684\u804c\u4e1a\u3002"
     },
     "noisemakerBlurb": {
         "0": "The Noisemaker can target a player.\nUpon the death of the target an alert will be sent.",

@@ -111,6 +111,12 @@ namespace TheOtherRoles.Modules {
         { { "Imp11", "mainMenuDeveloper" }, { "Amongus", "mainMenuDeveloper" },  { "Fangkuai", "mainMenuArtist" },
             { "Elinmei", "mainMenuDeveloper" }, { "Yuunozikkyou" , "mainMenuTranslator"}, { "TAIK", "mainMenuTranslator"} };
 
+        static private void SetModText(TextTranslatorTMP textTranslator, string key)
+        {
+            ModTranslation.RegisterRealtimeText(textTranslator.GetComponent<TMPro.TextMeshPro>(), key);
+            textTranslator.SetModText(key);
+        }
+
         public static void Postfix(MainMenuManager __instance)
         {
             VanillaAsset.LoadAssetAtInitialize();
@@ -163,11 +169,11 @@ namespace TheOtherRoles.Modules {
                 modScreen.SetActive(true);
                 __instance.screenTint.enabled = true;
             }));
-            modButton.transform.FindChild("FontPlacer").GetChild(0).GetComponent<TextTranslatorTMP>().SetModText("mainMenuGMIATitle");
+            SetModText(modButton.transform.FindChild("FontPlacer").GetChild(0).GetComponent<TextTranslatorTMP>(), "mainMenuGMIATitle");
 
             modScreen = Object.Instantiate(__instance.accountButtons, __instance.accountButtons.transform.parent);
             modScreen.name = "modScreen";
-            modScreen.transform.GetChild(0).GetChild(0).GetComponent<TextTranslatorTMP>().SetModText("GMIA");
+            SetModText(modScreen.transform.GetChild(0).GetChild(0).GetComponent<TextTranslatorTMP>(), "GMIA");
             __instance.mainButtons.Add(modButton);
 
             Object.Destroy(modScreen.transform.GetChild(5).gameObject);
@@ -212,7 +218,7 @@ namespace TheOtherRoles.Modules {
                 GameObject obj = temp.gameObject;
                 if (index > 0) obj = Object.Instantiate(obj, obj.transform.parent);
 
-                obj.transform.GetChild(0).GetChild(0).GetComponent<TextTranslatorTMP>().SetModText(button);
+                SetModText(obj.transform.GetChild(0).GetChild(0).GetComponent<TextTranslatorTMP>(), button);
                 var passiveButton = obj.GetComponent<PassiveButton>();
                 passiveButton.OnClick = new ButtonClickedEvent();
                 passiveButton.OnClick.AddListener((System.Action)(() => {

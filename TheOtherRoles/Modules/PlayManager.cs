@@ -2,7 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Il2CppSystem;
+using TheOtherRoles.MetaContext;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,6 +16,7 @@ namespace TheOtherRoles.Modules
     {
         static PlayManager() => ClassInjector.RegisterTypeInIl2Cpp<PlayManager>();
         public static MainMenuManager MainMenu;
+        private MetaScreen myScreen = null;
 
         public static void Open(MainMenuManager mainMenu)
         {
@@ -22,55 +26,43 @@ namespace TheOtherRoles.Modules
             TransitionFade.Instance.DoTransitionFade(null!, obj.gameObject, () => { mainMenu.mainMenuUI.SetActive(false); }, () => { obj.OnShown(); });
         }
 
+        static private List<(string translationKey, string displayKey, Color32 color)> Teams = new()
+        {
+            ("lobbyInfoImpostor", "Impostor", Palette.ImpostorRed),
+            ("lobbyInfoCrewmate", "Crewmate", Palette.CrewmateBlue),
+            ("roleIntroNeutral", "Neutral", new Color32(76, 84, 78, 255)),
+            ("madmate", "Madmate", Palette.ImpostorRed)
+        };
+
+        static public GUIContext GenerateContext()
+        {
+            var gui = TORGUIContextEngine.API;
+            List<GUIContext> inner = new();
+            var holder = new VerticalContextsHolder(GUIAlignment.Left, inner) { FixedWidth = 4.5f };
+
+            var attr = new TextAttributes(gui.GetAttribute(AttributeParams.StandardBoldLeft)) { FontSize = new(1.1f) };
+            var headerAttr = new TextAttributes(gui.GetAttribute(AttributeParams.StandardLeft)) { FontSize = new(1.4f) };
+            var detailTitleAttr = new TextAttributes(gui.GetAttribute(AttributeParams.StandardBaredBoldLeft)) { FontSize = new(1.8f) };
+            var detailDetailAttr = new TextAttributes(gui.GetAttribute(AttributeParams.StandardBaredLeft)) { FontSize = new(1.5f), Size = new(5f, 6f) };
+            var groupAttr = new TextAttributes(gui.GetAttribute(AttributeParams.StandardBoldLeft)) { FontSize = new(2.2f) };
+            var vMargin = gui.HorizontalMargin(0.12f);
+            var tabMargin = gui.HorizontalMargin(0.25f);
+
+            foreach (var team in Teams)
+            {
+                inner.Add(gui.Text(GUIAlignment.Left, groupAttr, gui.ColorTextComponent(team.color, gui.LocalizedTextComponent(team.translationKey))));
+                inner.Add(gui.RawText(GUIAlignment.Left, headerAttr, ModTranslation.getString("howToPlay" + team.displayKey)));
+                inner.Add(gui.VerticalMargin(0.2f));
+            }
+
+            return new GUIScrollView(GUIAlignment.Center, new(7f, 4.2f), holder) { ScrollerTag = "howToPlayViewer", WithMask = true };
+        }
+
         public void OnShown()
         {
+            var gui = TORGUIContextEngine.API;
             gameObject.SetActive(true);
-            GameObject screen = Helpers.CreateObject("Screen", transform, new Vector3(0, -0.1f, -10f));
-            var roleText = screen.AddComponent<TextMeshPro>();
-            string content = $"<size=90%>{ModTranslation.getString("modHowToPlay")}\n\n</size><size=50%>{ModTranslation.getString("howToPlayCrewmate")}\n\n{ModTranslation.getString("howToPlayImpostor")}\n\n{ModTranslation.getString("howToPlayNeutral")}\n\n{ModTranslation.getString("howToPlayMadmate")}</size>";
-            roleText.SetText(content);
-            roleText.alignment = TextAlignmentOptions.Top;
-            roleText.enableWordWrapping = true;
-            roleText.autoSizeTextContainer = true;
-            Helpers.TextFeatures features = Helpers.AnalyzeTextFeatures(content);
-
-            roleText.fontSize = 3f * features.fontSizeMultiplier;
-            roleText.lineSpacing = features.lineSpacingOffset;
-            roleText.ForceMeshUpdate();
-
-            float textHeight = roleText.preferredHeight * features.heightMultiplier;
-            float screenHeight = Camera.main.orthographicSize * 2f;
-            float visibleHeight = screenHeight * 0.8f;
-
-            GameObject centerContainer = Helpers.CreateObject("CenterContainer", screen.transform, new Vector3(0, 0f, -10f));
-            var containerRect = centerContainer.AddComponent<RectTransform>();
-            containerRect.sizeDelta = new Vector2(screenHeight * Camera.main.aspect * 0.9f, visibleHeight);
-
-            roleText.transform.SetParent(centerContainer.transform);
-            roleText.rectTransform.anchoredPosition = Vector2.zero;
-            roleText.rectTransform.sizeDelta = containerRect.sizeDelta;
-            roleText.ForceMeshUpdate();
-            textHeight = roleText.preferredHeight * features.heightMultiplier;
-
-            var scroller = screen.AddComponent<Scroller>();
-            scroller.Inner = containerRect;
-            scroller.allowY = true;
-            scroller.velocity = Vector2.zero;
-
-            if (textHeight > visibleHeight)
-            {
-                float scrollRange = (textHeight - visibleHeight) / 2f;
-                scroller.ContentYBounds = new FloatRange(-scrollRange, scrollRange);
-                scroller.ScrollWheelSpeed = Mathf.Clamp(textHeight * 0.05f, 0.5f, 3f);
-                containerRect.anchoredPosition = Vector2.zero;
-            }
-            else
-            {
-                scroller.enabled = false;
-                containerRect.anchoredPosition = Vector2.zero;
-            }
-
-            roleText.alignment = TextAlignmentOptions.Center;
+            myScreen.SetContext(new VerticalContextsHolder(GUIAlignment.Left, new TORGUIText(GUIAlignment.Left, gui.GetAttribute(AttributeAsset.OblongHeader), new TranslateTextComponent("modHowToPlay")), GenerateContext(), gui.VerticalMargin(0.15f)) { FixedWidth = 9f }, out _);
         }
 
         protected void Close()
@@ -97,6 +89,8 @@ namespace TheOtherRoles.Modules
                 button.OnClick.AddListener((System.Action)(() => Close()));
                 button.gameObject.SetAsUIAspectContent(AspectPosition.EdgeAlignments.LeftTop, new(0.4f, 0.4f, -50f));
             }
+            myScreen = Helpers.CreateObject<MetaScreen>("Screen", transform, new Vector3(0, -0.1f, -10f));
+            myScreen.SetBorder(new(9f, 5.5f));
         }
     }
 }

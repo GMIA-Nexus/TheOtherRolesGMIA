@@ -158,23 +158,6 @@ namespace TheOtherRoles.CustomGameModes
             roleScreen = null;
         }
 
-        [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.BeginGame))]
-        public class GameStartManagerBeginGame
-        {
-            public static bool Prefix(GameStartManager __instance)
-            {
-                if (TORMapOptions.gameMode == CustomGamemodes.FreePlay)
-                {
-                    if (AmongUsClient.Instance.AmHost && PlayerControl.AllPlayerControls.Count == 1)
-                    {
-                        var numDummies = CustomOptionHolder.freePlayGameModeNumDummies != null ? (int)CustomOptionHolder.freePlayGameModeNumDummies.getFloat() : 0;
-                        for (int i = 0; i < numDummies; i++) SpawnDummy();
-                    }
-                }
-                return true;
-            }
-        }
-
         [HarmonyPatch(typeof(GameManager), nameof(GameManager.CheckTaskCompletion))]
         static class CheckTaskCompletionPatch
         {

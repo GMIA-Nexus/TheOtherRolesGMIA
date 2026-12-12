@@ -94,6 +94,7 @@ namespace TheOtherRoles
             Archaeologist.clearAndReload();
             Collator.clearAndReload();
             Jailor.clearAndReload();
+            Lookout.clearAndReload();
             Watcher.clearAndReload();
             Opportunist.clearAndReload();
             Moriarty.clearAndReload();
@@ -172,6 +173,7 @@ namespace TheOtherRoles
                 { RoleId.Sprinter, typeof(RoleBase<Sprinter>) },
                 { RoleId.Collator, typeof(RoleBase<Collator>) },
                 { RoleId.Jailor, typeof(RoleBase<Jailor>) },
+                { RoleId.Lookout, typeof(RoleBase<Lookout>) },
 
                 // Impostor
                 { RoleId.Godfather, typeof(RoleBase<Godfather>) },
@@ -552,7 +554,7 @@ namespace TheOtherRoles
 
         public static T getModifier(PlayerControl player = null)
         {
-            player ??= CachedPlayer.LocalPlayer.PlayerControl;
+            player ??= PlayerControl.LocalPlayer;
             return players.FirstOrDefault(x => x.player == player);
         }
 
@@ -1254,6 +1256,7 @@ namespace TheOtherRoles
         {
             if (localArrow?.arrow != null)
                 UnityEngine.Object.Destroy(localArrow.arrow);
+            localArrow = null;
             players = [];
         }
 

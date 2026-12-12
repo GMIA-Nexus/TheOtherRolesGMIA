@@ -269,6 +269,11 @@ namespace TheOtherRoles {
         public static CustomOption jailorNumberOfJails;
         public static CustomOption jailorFalseJailKills;
 
+        public static CustomRoleOption lookoutSpawnRate;
+        public static CustomOption lookoutWatchCooldown;
+        public static CustomOption lookoutNumberOfWatches;
+        public static CustomOption lookoutResetTargets;
+
         public static CustomRoleOption noisemakerSpawnRate;
         public static CustomOption noisemakerCooldown;
         public static CustomOption noisemakerSoundDuration;
@@ -1212,6 +1217,11 @@ namespace TheOtherRoles {
             archaeologistExploreDuration = CustomOption.Create(7032, Types.Crewmate, "archaeologistExploreDuration", 3f, 0f, 15f, 1f, archaeologistSpawnRate, format: "unitSeconds");
             archaeologistNumCandidates = CustomOption.Create(7036, Types.Crewmate, "archaeologistNumCandidates", 3f, 2f, 6f, 1f, archaeologistSpawnRate, format: "unitPlayers");
             archaeologistRevealAntiqueMode = CustomOption.Create(7035, Types.Crewmate, "archaeologistRevealAntiqueMode", ["archaeologistModeNever", "archaeologistModeImmediately", "archaeologistModeAfterMeeting"], archaeologistSpawnRate);
+
+            lookoutSpawnRate = new CustomRoleOption(8090, Types.Crewmate, "lookout", Lookout.color);
+            lookoutWatchCooldown = CustomOption.Create(8093, Types.Crewmate, "lookoutWatchCooldown", 10f, 0f, 60f, 2.5f, lookoutSpawnRate, false, "unitSeconds");
+            lookoutNumberOfWatches = CustomOption.Create(8091, Types.Crewmate, "lookoutNumberOfWatches", 3f, 1f, 10f, 1f, lookoutSpawnRate, false, "unitScrews");
+            lookoutResetTargets = CustomOption.Create(8092, Types.Crewmate, "lookoutResetTargets", true, lookoutSpawnRate);
 
             spySpawnRate = new CustomRoleOption(240, Types.Crewmate, "spy", Spy.color);
             spyCanDieToSheriff = CustomOption.Create(241, Types.Crewmate, "spyCanDieToSheriff", false, spySpawnRate);
