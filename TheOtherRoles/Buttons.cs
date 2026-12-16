@@ -381,7 +381,7 @@ namespace TheOtherRoles
             positionOffsetValue.z = -0.1f;
             couldUse ??= button.CouldUse;
             CustomButton replacementHandcuffedButton = new(() => { }, () => { return true; }, couldUse, () => { }, Deputy.getHandcuffedButtonSprite(), positionOffsetValue, button.hudManager, button.hotkey,
-                true, Deputy.handcuffDuration, () => { }, button.mirror);
+                true, Deputy.handcuffDuration, () => { }, button.mirror) { showButtonText = false };
             replacementHandcuffedButton.actionButtonGameObject.ForEachChild((Il2CppSystem.Action<GameObject>)((c) => { if (c.name.Equals("HotKeyGuide")) GameObject.Destroy(c); }));
             ButtonEffect.SetMouseActionIcon(replacementHandcuffedButton.actionButtonGameObject, true, ModTranslation.getString("buttonsHandcuffed"), false);
             replacementHandcuffedButton.Timer = replacementHandcuffedButton.EffectDuration;

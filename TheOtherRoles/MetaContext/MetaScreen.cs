@@ -356,6 +356,75 @@ namespace TheOtherRoles.MetaContext
         }
     }
 
+    public static class MetaUI
+    {
+        static public string ConfirmTranslationKey => "uiDialogOk";
+        static public MetaScreen ShowConfirmDialog(Transform transform, TextComponent text)
+        {
+            MetaScreen screen = MetaScreen.GenerateWindow(new(3.5f, 1.35f), transform, Vector3.zero, true, true);
+
+            MetaContextOld context = new();
+
+            context.Append(new MetaContextOld.Text(new(TextAttribute.ContentAttr) { Size = new(3.3f, 0.8f) }) { MyText = text, Alignment = AlignmentOption.Center });
+            context.Append(new MetaContextOld.Button(screen.CloseScreen, TextAttribute.BoldAttr) { TranslationKey = ConfirmTranslationKey, Alignment = AlignmentOption.Center });
+            screen.SetContext(context);
+
+            return screen;
+        }
+
+        static public MetaScreen ShowConfirmDialog(Transform transform, TextComponent text, Action onClose)
+        {
+            MetaScreen screen = MetaScreen.GenerateWindow(new(3.5f, 1.35f), transform, Vector3.zero, true, false);
+
+            MetaContextOld context = new();
+
+            context.Append(new MetaContextOld.Text(new(TextAttribute.ContentAttr) { Size = new(3.3f, 0.8f) }) { MyText = text, Alignment = AlignmentOption.Center });
+            context.Append(new MetaContextOld.Button(() =>
+            {
+                screen.CloseScreen();
+                onClose.Invoke();
+            }, TextAttribute.BoldAttr)
+            { TranslationKey = ConfirmTranslationKey, Alignment = AlignmentOption.Center });
+            screen.SetContext(context);
+
+            return screen;
+        }
+
+        static public MetaScreen ShowConfirmDialog(Transform transform, GUIContext context, Action onClose)
+        {
+            MetaScreen screen = MetaScreen.GenerateWindow(new(3.5f, 1.35f), transform, Vector3.zero, true, false);
+
+            screen.SetContext(TORGUIContextEngine.API.VerticalHolder(GUIAlignment.Center,
+                context,
+                TORGUIContextEngine.API.LocalizedButton(GUIAlignment.Center, TORGUIContextEngine.API.GetAttribute(AttributeAsset.CenteredBoldFixed), ConfirmTranslationKey, 
+                () => {
+                    screen.CloseScreen();
+                    onClose.Invoke();
+                })
+                ), out _);
+            return screen;
+        }
+
+        static public void ShowYesOrNoDialog(Transform transform, Action yesAction, Action noAction, string text, bool canCancelClickOutside = false)
+        {
+            MetaScreen screen = MetaScreen.GenerateWindow(new(3.9f, 1.14f), transform, Vector3.zero, true, canCancelClickOutside);
+            MetaContextOld context = new();
+            Variable<TextField> refName = new();
+
+            context.Append(new MetaContextOld.Text(new TextAttribute(TextAttribute.BoldAttr) { Alignment = TMPro.TextAlignmentOptions.Center, Size = new(3f, 0.6f) }) { RawText = text, Alignment = AlignmentOption.Center });
+
+            context.Append(new CombinedContextOld(
+                new MetaContextOld.Button(() => { noAction.Invoke(); screen.CloseScreen(); }, new(TextAttribute.BoldAttr) { Size = new(0.5f, 0.3f) })
+                { TranslationKey = "uiDialogNo", Alignment = AlignmentOption.Center },
+                new MetaContextOld.HorizonalMargin(0.3f),
+                new MetaContextOld.Button(() => { yesAction.Invoke(); screen.CloseScreen(); }, new(TextAttribute.BoldAttr) { Size = new(0.5f, 0.3f) })
+                { TranslationKey = "uiDialogYes", Alignment = AlignmentOption.Center }
+                ));
+
+            screen.SetContext(context);
+        }
+    }
+
     public interface IMetaParallelPlacableOld
     {
         public float Generate(GameObject screen, Vector2 center, out float width);

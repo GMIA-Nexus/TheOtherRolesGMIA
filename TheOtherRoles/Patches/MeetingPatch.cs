@@ -557,126 +557,41 @@ namespace TheOtherRoles.Patches
             Yasuna._remainingSpecialVotes++;
         }
 
-        public static GameObject guesserUI;
-        public static PassiveButton guesserUIExitButton;
+        public static MetaScreen guesserUI;
         public static byte guesserCurrentTarget;
-        public const int MaxOneScreenRole = 40;
-        private static List<Transform> RoleButtons;
-        private static List<SpriteRenderer> PageButtons;
-        public static int Page;
 
-        static void guesserSelectRole(bool SetPage = true)
+        static TextAttribute ButtonAttribute = new TextAttribute(TextAttribute.BoldAttr) { Size = new(1.3f, 0.3f), Alignment = TMPro.TextAlignmentOptions.Center, FontMaterial = VanillaAsset.StandardMaskedFontMaterial }.EditFontSize(2f, 1f, 2f);
+        static MetaScreen openRoleSelectWindow(List<RoleInfo> roles, Action<RoleInfo> onSelected)
         {
-            if (SetPage) Page = 1;
-            int index = 0;
-            foreach (var RoleBtn in RoleButtons)
+            var window = MetaScreen.GenerateWindow(new(7.6f, 4.2f), HudManager.Instance.transform, new Vector3(0, 0, -50f), true, false, background: BackgroundSetting.Modern);
+            MetaContextOld context = new();
+            MetaContextOld inner = new();
+            inner.Append(roles, r => new MetaContextOld.Button(() => onSelected.Invoke(r), ButtonAttribute) { RawText = Helpers.cs(r.orgColor, r.name), PostBuilder = (_, renderer, _) => {
+                renderer.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+            } }, 4, -1, 0, 0.59f);
+            MetaContextOld.ScrollView scroller = new(new(6.6f, 3.8f), inner, true) { Alignment = IMetaContextOld.AlignmentOption.Center };
+            context.Append(scroller);
+            window.SetContext(context);
+
+            IEnumerator CoCloseOnResult()
             {
-                if (RoleBtn == null) continue;
-                index++;
-                if (index <= (Page - 1) * MaxOneScreenRole) { RoleBtn.gameObject.SetActive(false); continue; }
-                if ((Page * MaxOneScreenRole) < index) { RoleBtn.gameObject.SetActive(false); continue; }
-                RoleBtn.gameObject.SetActive(true);
+                while (MeetingHud.Instance.state != MeetingHud.MeetingStates.Results) yield return null;
+
+                window.CloseScreen();
             }
-            TheOtherRolesPlugin.Logger.LogMessage($"RoleButtons count: {index}");
+
+            window.StartCoroutine(CoCloseOnResult().WrapToIl2Cpp());
+
+            return window;
         }
 
         static void guesserOnClick(int buttonTarget, MeetingHud __instance) {
             if (guesserUI != null || !(__instance.state == MeetingHud.MeetingStates.Voted || __instance.state == MeetingHud.MeetingStates.NotVoted)) return;
-            Page = 1;
-            RoleButtons = new();
-            PageButtons = new();
-            __instance.playerStates.ToList().ForEach(x => x.gameObject.SetActive(false));
-
-            Transform PhoneUI = UnityEngine.Object.FindObjectsOfType<Transform>().FirstOrDefault(x => x.name == "PhoneUI");
-            Transform container = UnityEngine.Object.Instantiate(PhoneUI, __instance.transform);
-            container.transform.localPosition = new Vector3(0, 0, -5f);
-            guesserUI = container.gameObject;
-
-            int i = 0;
-            var buttonTemplate = __instance.playerStates[0].transform.FindChild("votePlayerBase");
-            var maskTemplate = __instance.playerStates[0].transform.FindChild("MaskArea");
-            var smallButtonTemplate = __instance.playerStates[0].Buttons.transform.Find("CancelButton");
-            var textTemplate = __instance.playerStates[0].NameText;
 
             guesserCurrentTarget = __instance.playerStates[buttonTarget].PlayerId;
 
-            Transform exitButtonParent = new GameObject().transform;
-            exitButtonParent.SetParent(container);
-            Transform exitButton = UnityEngine.Object.Instantiate(buttonTemplate.transform, exitButtonParent);
-            Transform exitButtonMask = UnityEngine.Object.Instantiate(maskTemplate, exitButtonParent);
-            exitButton.gameObject.GetComponent<SpriteRenderer>().sprite = smallButtonTemplate.GetComponent<SpriteRenderer>().sprite;
-            exitButtonParent.transform.localPosition = new Vector3(2.725f, 2.1f, -5);
-            exitButtonParent.transform.localScale = new Vector3(0.217f, 0.9f, 1);
-            guesserUIExitButton = exitButton.GetComponent<PassiveButton>();
-            guesserUIExitButton.OnClick.RemoveAllListeners();
-            guesserUIExitButton.OnClick.AddListener((System.Action)(() => {
-                __instance.playerStates.ToList().ForEach(x => {
-                    x.gameObject.SetActive(true);
-                    if (PlayerControl.LocalPlayer.Data.IsDead && x.transform.FindChild("ShootButton") != null) UnityEngine.Object.Destroy(x.transform.FindChild("ShootButton").gameObject);
-                });
-                UnityEngine.Object.Destroy(container.gameObject);
-            }));
-
-            static void ReloadPage()
-            {
-                PageButtons[0].gameObject.SetActive(true);
-                PageButtons[1].gameObject.SetActive(true);
-                if (((RoleButtons.Count / MaxOneScreenRole) +
-                    (RoleButtons.Count % MaxOneScreenRole != 0 ? 1 : 0)) < Page)
-                {
-                    Page -= 1;
-                    PageButtons[1].gameObject.SetActive(false);
-                }
-                else if (((RoleButtons.Count / MaxOneScreenRole) +
-                    (RoleButtons.Count % MaxOneScreenRole != 0 ? 1 : 0)) < Page + 1)
-                {
-                    PageButtons[1].gameObject.SetActive(false);
-                }
-                if (Page <= 1)
-                {
-                    Page = 1;
-                    PageButtons[0].gameObject.SetActive(false);
-                }
-                guesserSelectRole(false);
-            }
-
-            void CreatePage(bool IsNext, MeetingHud __instance, Transform container)
-            {
-                var buttonTemplate = __instance.playerStates[0].transform.FindChild("votePlayerBase");
-                var maskTemplate = __instance.playerStates[0].transform.FindChild("MaskArea");
-                var smallButtonTemplate = __instance.playerStates[0].Buttons.transform.Find("CancelButton");
-                var textTemplate = __instance.playerStates[0].NameText;
-                Transform PagebuttonParent = new GameObject().transform;
-                PagebuttonParent.SetParent(container);
-                Transform Pagebutton = UnityEngine.Object.Instantiate(buttonTemplate, PagebuttonParent);
-                Pagebutton.FindChild("ControllerHighlight").gameObject.SetActive(false);
-                Transform PagebuttonMask = UnityEngine.Object.Instantiate(maskTemplate, PagebuttonParent);
-                TextMeshPro Pagelabel = UnityEngine.Object.Instantiate(textTemplate, Pagebutton);
-                Pagebutton.GetComponent<SpriteRenderer>().sprite = ShipStatus.Instance.CosmeticsCache.GetNameplate("nameplate_NoPlate").Image;
-                PagebuttonParent.localPosition = IsNext ? new(3.535f, -2.2f, -200) : new(-3.475f, -2.2f, -200);
-                PagebuttonParent.localScale = new(0.55f, 0.55f, 1f);
-                Pagelabel.color = Color.white;
-                Pagelabel.text = ModTranslation.getString(IsNext ? "guesserNextPage" : "guesserPrevPage");
-                Pagelabel.alignment = TextAlignmentOptions.Center;
-                Pagelabel.transform.localPosition = new Vector3(0, 0, Pagelabel.transform.localPosition.z);
-                Pagelabel.transform.localScale *= 1.6f;
-                Pagelabel.autoSizeTextContainer = true;
-                Pagebutton.GetComponent<PassiveButton>().OnClick.AddListener((UnityEngine.Events.UnityAction)(() =>
-                {
-                    if (IsNext) Page += 1;
-                    else Page -= 1;
-                    ReloadPage();
-                }));
-                PageButtons.Add(Pagebutton.GetComponent<SpriteRenderer>());
-            }
-
-            CreatePage(false, __instance, container);
-            CreatePage(true, __instance, container);
-
-            Transform selectedButton = null;
-
+            List<RoleInfo> roleSet = [];
             RoleManagerSelectRolesPatch.RoleAssignmentData roleData = RoleManagerSelectRolesPatch.getRoleAssignmentData();
-            TheOtherRolesPlugin.Logger.LogMessage(RoleInfo.allRoleInfos.Count);
             foreach (RoleInfo roleInfo in RoleInfo.allRoleInfos) {
                 if (roleInfo.isModifier || (roleInfo.roleId == RoleId.EvilGuesser && PlayerControl.LocalPlayer.isRole(RoleId.EvilGuesser)) || (roleInfo.roleId == RoleId.NiceGuesser && PlayerControl.LocalPlayer.isRole(RoleId.NiceGuesser))
                     || (!HandleGuesser.evilGuesserCanGuessSpy && PlayerControl.LocalPlayer.isRole(RoleId.EvilGuesser) && roleInfo.roleId == RoleId.Spy && !HandleGuesser.isGuesserGm)) continue; // Not guessable roles & modifier
@@ -715,101 +630,75 @@ namespace TheOtherRoles.Patches
                 if (roleInfo.roleId == RoleId.Immoralist && (!CustomOptionHolder.foxCanCreateImmoralist.getBool() || CustomOptionHolder.foxSpawnRate.getSelection() == 0)) continue;
                 if (roleInfo.roleId == RoleId.Spy && roleData.impostors.Count <= 1) continue;
                 if (roleInfo.roleId == RoleId.BomberB) continue;
-                //if (roleInfo.roleId == RoleId.Prosecutor && (CustomOptionHolder.lawyerIsProsecutorChance.getSelection() == 0 || CustomOptionHolder.lawyerSpawnRate.getSelection() == 0)) continue;
-                //if (roleInfo.roleId == RoleId.Lawyer && CustomOptionHolder.lawyerSpawnRate.getSelection() == 0) continue;
                 if (Snitch.exists && HandleGuesser.guesserCantGuessSnitch) {
                     if (Snitch.allPlayers.Any(x => TasksHandler.taskInfo(x.Data).Item2 - TasksHandler.taskInfo(x.Data).Item1 <= 0) && roleInfo.roleId == RoleId.Snitch) continue;
                 }
                 if (FortuneTeller.exists && HandleGuesser.guesserCantGuessFortuneTeller) {
                     if (FortuneTeller.players.Any(x => x.player && x.divinedFlag) && roleInfo.roleId == RoleId.FortuneTeller) continue;
                 }
-                CreateRole(roleInfo);
+                roleSet.Add(roleInfo);
             }
 
-            void CreateRole(RoleInfo roleInfo)
+            guesserUI = openRoleSelectWindow(roleSet, (r) =>
             {
-                if (roleInfo == null) TheOtherRolesPlugin.Logger.LogMessage("RoleInfo is null while initializing!");
-                if (i >= MaxOneScreenRole) i = 0;
-                Transform buttonParent = new GameObject().transform;
-                buttonParent.SetParent(container);
-                Transform button = UnityEngine.Object.Instantiate(buttonTemplate, buttonParent);
-                Transform buttonMask = UnityEngine.Object.Instantiate(maskTemplate, buttonParent);
-                TMPro.TextMeshPro label = UnityEngine.Object.Instantiate(textTemplate, button);
-                button.GetComponent<SpriteRenderer>().sprite = ShipStatus.Instance.CosmeticsCache.GetNameplate("nameplate_NoPlate").Image;
-                RoleButtons.Add(button);
-                int row = i / 5, col = i % 5;
-                buttonParent.localPosition = new Vector3(-3.47f + 1.75f * col, 1.5f - 0.45f * row, -5);
-                buttonParent.localScale = new Vector3(0.55f, 0.55f, 1f);
-                label.text = Helpers.cs(roleInfo.orgColor, roleInfo.name);
-                label.alignment = TMPro.TextAlignmentOptions.Center;
-                label.transform.localPosition = new Vector3(0, 0, label.transform.localPosition.z);
-                label.transform.localScale *= 1.7f;
-                int copiedIndex = i;
+                if (PlayerControl.LocalPlayer.Data.IsDead) return;
+                if (Helpers.playerById(__instance.playerStates[buttonTarget].PlayerId) == null || Helpers.playerById(__instance.playerStates[buttonTarget].PlayerId).Data.IsDead) return;
+                MetaUI.ShowYesOrNoDialog(HudManager.Instance.transform, () => SelectRole(r), () => { }, ModTranslation.getString("guesserGuessingConfirm"), true);
+            });
 
-                button.GetComponent<PassiveButton>().OnClick.RemoveAllListeners();
-                if (!PlayerControl.LocalPlayer.Data.IsDead && Helpers.playerById(__instance.playerStates[buttonTarget].PlayerId) != null
-                    && !Helpers.playerById(__instance.playerStates[buttonTarget].PlayerId).Data.IsDead) button.GetComponent<PassiveButton>().OnClick.AddListener((System.Action)(() => {
-                        if (selectedButton != button) {
-                            selectedButton = button;
-                            RoleButtons.ForEach(x => x.GetComponent<SpriteRenderer>().color = x == selectedButton ? Color.red : Color.white);
-                        } else {
-                            PlayerControl focusedTarget = Helpers.playerById((byte)__instance.playerStates[buttonTarget].PlayerId);
-                            if (!(__instance.state == MeetingHud.MeetingStates.Voted || __instance.state == MeetingHud.MeetingStates.NotVoted) || focusedTarget == null || (HandleGuesser.remainingShots(PlayerControl.LocalPlayer.PlayerId) <= 0 && !PlayerControl.LocalPlayer.isRole(RoleId.Doomsayer))) return;
+            void SelectRole(RoleInfo r)
+            {
+                PlayerControl focusedTarget = Helpers.playerById((byte)__instance.playerStates[buttonTarget].PlayerId);
+                if (!(__instance.state == MeetingHud.MeetingStates.Voted || __instance.state == MeetingHud.MeetingStates.NotVoted) || focusedTarget == null || (HandleGuesser.remainingShots(PlayerControl.LocalPlayer.PlayerId) <= 0 && !PlayerControl.LocalPlayer.isRole(RoleId.Doomsayer))) return;
 
-                            if (!HandleGuesser.killsThroughShield && Medic.IsShielded(focusedTarget)) { // Depending on the options, shooting the shielded player will not allow the guess, notifiy everyone about the kill attempt and close the window
-                                __instance.playerStates.ToList().ForEach(x => x.gameObject.SetActive(true));
-                                UnityEngine.Object.Destroy(container.gameObject);
+                guesserUI.CloseScreen();
+                guesserUI = null;
 
-                                foreach (var medic in Medic.GetMedic(focusedTarget)) {
-                                    MessageWriter murderAttemptWriter = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.ShieldedMurderAttempt, Hazel.SendOption.Reliable, -1);
-                                    murderAttemptWriter.Write(medic.player.PlayerId);
-                                    AmongUsClient.Instance.FinishRpcImmediately(murderAttemptWriter);
-                                    RPCProcedure.shieldedMurderAttempt(medic.player.PlayerId);
-                                }
-                                SoundEffectsManager.play("fail");
-                                return;
-                            }
+                if (!HandleGuesser.killsThroughShield && Medic.IsShielded(focusedTarget))
+                { // Depending on the options, shooting the shielded player will not allow the guess, notifiy everyone about the kill attempt and close the window
+                    foreach (var medic in Medic.GetMedic(focusedTarget))
+                    {
+                        MessageWriter murderAttemptWriter = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.ShieldedMurderAttempt, Hazel.SendOption.Reliable, -1);
+                        murderAttemptWriter.Write(medic.player.PlayerId);
+                        AmongUsClient.Instance.FinishRpcImmediately(murderAttemptWriter);
+                        RPCProcedure.shieldedMurderAttempt(medic.player.PlayerId);
+                    }
+                    SoundEffectsManager.play("fail");
+                    return;
+                }
 
-                            var mainRoleInfo = RoleInfo.getRoleInfoForPlayer(focusedTarget, false, includeHidden: true).FirstOrDefault();
-                            if (mainRoleInfo == null) return;
+                var mainRoleInfo = RoleInfo.getRoleInfoForPlayer(focusedTarget, false, includeHidden: true).FirstOrDefault();
+                if (mainRoleInfo == null) return;
 
-                            PlayerControl dyingTarget = ((mainRoleInfo == roleInfo) || (roleInfo == RoleInfo.bomberA && mainRoleInfo == RoleInfo.bomberB)) ? focusedTarget : PlayerControl.LocalPlayer;
+                PlayerControl dyingTarget = ((mainRoleInfo == r) || (r == RoleInfo.bomberA && mainRoleInfo == RoleInfo.bomberB)) ? focusedTarget : PlayerControl.LocalPlayer;
 
-                            // Reset the GUI
-                            __instance.playerStates.ToList().ForEach(x => x.gameObject.SetActive(true));
-                            UnityEngine.Object.Destroy(container.gameObject);
-                            if ((HandleGuesser.hasMultipleShotsPerMeeting || (PlayerControl.LocalPlayer == LastImpostor.lastImpostor && LastImpostor.hasMultipleShots) || (PlayerControl.LocalPlayer.isRole(RoleId.Doomsayer) && Doomsayer.hasMultipleGuesses)) &&
-                            (HandleGuesser.remainingShots(PlayerControl.LocalPlayer.PlayerId) > 1 || PlayerControl.LocalPlayer.isRole(RoleId.Doomsayer)) && dyingTarget != PlayerControl.LocalPlayer)
-                                __instance.playerStates.ToList().ForEach(x => { if (x.PlayerId == dyingTarget.PlayerId && x.transform.FindChild("ShootButton") != null) UnityEngine.Object.Destroy(x.transform.FindChild("ShootButton").gameObject); });
-                            else
-                                __instance.playerStates.ToList().ForEach(x => { if (x.transform.FindChild("ShootButton") != null) UnityEngine.Object.Destroy(x.transform.FindChild("ShootButton").gameObject); });
+                // Reset the GUI
+                if ((HandleGuesser.hasMultipleShotsPerMeeting || (PlayerControl.LocalPlayer == LastImpostor.lastImpostor && LastImpostor.hasMultipleShots) || (PlayerControl.LocalPlayer.isRole(RoleId.Doomsayer) && Doomsayer.hasMultipleGuesses)) &&
+                (HandleGuesser.remainingShots(PlayerControl.LocalPlayer.PlayerId) > 1 || PlayerControl.LocalPlayer.isRole(RoleId.Doomsayer)) && dyingTarget != PlayerControl.LocalPlayer)
+                    __instance.playerStates.ToList().ForEach(x => { if (x.PlayerId == dyingTarget.PlayerId && x.transform.FindChild("ShootButton") != null) UnityEngine.Object.Destroy(x.transform.FindChild("ShootButton").gameObject); });
+                else
+                    __instance.playerStates.ToList().ForEach(x => { if (x.transform.FindChild("ShootButton") != null) UnityEngine.Object.Destroy(x.transform.FindChild("ShootButton").gameObject); });
 
-                            // Handle Doomsayer wrong guess
-                            if (PlayerControl.LocalPlayer.isRole(RoleId.Doomsayer) && dyingTarget == PlayerControl.LocalPlayer && Doomsayer.local.failedGuesses < Doomsayer.maxMisses) {
-                                Helpers.showFlash(Palette.ImpostorRed, duration: 0.5f, ModTranslation.getString("doomsayerWrongGuess"));
-                                SoundEffectsManager.play("fail");
-                                Doomsayer.local.failedGuesses++;
-                                return;
-                            }
+                // Handle Doomsayer wrong guess
+                if (PlayerControl.LocalPlayer.isRole(RoleId.Doomsayer) && dyingTarget == PlayerControl.LocalPlayer && Doomsayer.local.failedGuesses < Doomsayer.maxMisses)
+                {
+                    Helpers.showFlash(Palette.ImpostorRed, duration: 0.5f, ModTranslation.getString("doomsayerWrongGuess"));
+                    SoundEffectsManager.play("fail");
+                    Doomsayer.local.failedGuesses++;
+                    return;
+                }
 
-                            bool isSpecialRole = roleInfo == RoleInfo.niceshifter || roleInfo == RoleInfo.niceSwapper;
-                            // Shoot player and send chat info if activated
-                            MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.GuesserShoot, Hazel.SendOption.Reliable, -1);
-                            writer.Write(PlayerControl.LocalPlayer.PlayerId);
-                            writer.Write(dyingTarget.PlayerId);
-                            writer.Write(focusedTarget.PlayerId);
-                            writer.Write((byte)roleInfo.roleId);
-                            writer.Write(isSpecialRole);
-                            AmongUsClient.Instance.FinishRpcImmediately(writer);
-                            RPCProcedure.guesserShoot(PlayerControl.LocalPlayer.PlayerId, dyingTarget.PlayerId, focusedTarget.PlayerId, (byte)roleInfo.roleId, isSpecialRole);
-                        }
-                    }));
-
-                i++;
+                bool isSpecialRole = r == RoleInfo.niceshifter || r == RoleInfo.niceSwapper;
+                // Shoot player and send chat info if activated
+                MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.GuesserShoot, Hazel.SendOption.Reliable, -1);
+                writer.Write(PlayerControl.LocalPlayer.PlayerId);
+                writer.Write(dyingTarget.PlayerId);
+                writer.Write(focusedTarget.PlayerId);
+                writer.Write((byte)r.roleId);
+                writer.Write(isSpecialRole);
+                AmongUsClient.Instance.FinishRpcImmediately(writer);
+                RPCProcedure.guesserShoot(PlayerControl.LocalPlayer.PlayerId, dyingTarget.PlayerId, focusedTarget.PlayerId, (byte)r.roleId, isSpecialRole);
             }
-            container.transform.localScale *= 0.75f;
-            guesserSelectRole();
-            ReloadPage();
         }
 
         static void yasunaOnClick(int buttonTarget, MeetingHud __instance)

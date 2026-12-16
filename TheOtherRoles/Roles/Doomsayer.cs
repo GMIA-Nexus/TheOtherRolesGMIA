@@ -58,7 +58,7 @@ namespace TheOtherRoles.Roles
         {
             if (player != null && observed != null && (PlayerControl.LocalPlayer == player || Helpers.shouldShowGhostInfo()) && !player.Data.IsDead)
             {
-                string msg = "";
+                string msg = "", displaymsg = "";
                 var list = new List<RoleInfo>();
                 var info = RoleInfo.getRoleInfoForPlayer(observed, false, true).FirstOrDefault();
                 if (RoleInfo.Killing.Contains(info)) {
@@ -103,14 +103,17 @@ namespace TheOtherRoles.Roles
                     list = [RoleInfo.crewmate, RoleInfo.impostor];
                 }
                 if (!string.IsNullOrEmpty(msg))
-                    msg = string.Format(ModTranslation.getString(msg), observed.Data.PlayerName) + "\n(" + string.Join(", ", list.Select(x => x.name)) +")";
+                {
+                    msg = string.Format(ModTranslation.getString(msg), observed.Data.PlayerName) + "\n(" + string.Join(", ", list.Select(x => x.name)) + ")";
+                    displaymsg = observed.Data.PlayerName + ":\n" + string.Join("\n", list.Select(x => " - " + Helpers.cs(x.orgColor, x.name)));
+                }
                 else
-                    msg = string.Format(ModTranslation.getString("doomsayerNoneInfo"), observed.Data.PlayerName);
+                    displaymsg = msg = string.Format(ModTranslation.getString("doomsayerNoneInfo"), observed.Data.PlayerName);
                     
                 if (PlayerControl.LocalPlayer == player)
                     MeetingOverlayHolder.RegisterOverlay(TORGUIContextEngine.API.VerticalHolder(GUIAlignment.Left,
                     new TORGUIText(GUIAlignment.Left, TORGUIContextEngine.API.GetAttribute(AttributeAsset.OverlayTitle), new TranslateTextComponent("doomsayerInfo")),
-                    new TORGUIText(GUIAlignment.Left, TORGUIContextEngine.API.GetAttribute(AttributeAsset.OverlayContent), new RawTextComponent(msg)))
+                    new TORGUIText(GUIAlignment.Left, TORGUIContextEngine.API.GetAttribute(AttributeAsset.OverlayContent), new RawTextComponent(displaymsg)))
                     , MeetingOverlayHolder.IconsSprite[5], color);
                 RPCProcedure.AddFakeChat(player.Data, Helpers.cs(color, ModTranslation.getString("doomsayerInfo")), msg);
             }

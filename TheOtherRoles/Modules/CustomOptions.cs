@@ -222,9 +222,7 @@ namespace TheOtherRoles {
                 AmongUsClient.Instance.FinishRpcImmediately(writer);
             }
 
-            var filterOpts = options.OfType<CustomFilterOption>()
-                .Select(opt => (option: opt, indices: GetFilterIndices(opt)))
-                .ToList();
+            var filterOpts = options.OfType<CustomFilterOption>().Select(opt => (option: opt, indices: GetFilterIndices(opt))).ToList();
 
             // Do not put every filter into one RPC. Previously each filter was sent as a
             // comma separated list of all role names, making a single message of >10 KB

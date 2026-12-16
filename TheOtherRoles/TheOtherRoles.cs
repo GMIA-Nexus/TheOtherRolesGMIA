@@ -318,16 +318,21 @@ namespace TheOtherRoles
             if (Helpers.ShowKillAnimation) {
                 RPCProcedure.updateMeeting(player.PlayerId);
                 if (FastDestroyableSingleton<HudManager>.Instance != null && PlayerControl.LocalPlayer == player)
-                    if (MeetingHudPatch.guesserUI != null) MeetingHudPatch.guesserUIExitButton.OnClick.Invoke();
+                    if (MeetingHudPatch.guesserUI != null) {
+                        MeetingHudPatch.guesserUI.CloseScreen();
+                        MeetingHudPatch.guesserUI = null;
+                    }
                 
                 // remove shoot button from targets for all guessers and close their guesserUI
                 if ((GuesserGM.isGuesser(PlayerControl.LocalPlayer.PlayerId) || PlayerControl.LocalPlayer.isRole(RoleId.Doomsayer)) && !PlayerControl.LocalPlayer.Data.IsDead &&
                     (GuesserGM.remainingShots(PlayerControl.LocalPlayer.PlayerId) > 0 || PlayerControl.LocalPlayer.isRole(RoleId.Doomsayer)) && MeetingHud.Instance) {
                     MeetingHud.Instance.playerStates.ToList().ForEach(x => { if (x.PlayerId == player.PlayerId && x.transform.FindChild("ShootButton") != null) UnityEngine.Object.Destroy(x.transform.FindChild("ShootButton").gameObject); });
 
-                    if (MeetingHudPatch.guesserUI != null && MeetingHudPatch.guesserUIExitButton != null) {
-                        if (MeetingHudPatch.guesserCurrentTarget == player.PlayerId)
-                            MeetingHudPatch.guesserUIExitButton.OnClick.Invoke();
+                    if (MeetingHudPatch.guesserUI != null) {
+                        if (MeetingHudPatch.guesserCurrentTarget == player.PlayerId) {
+                            MeetingHudPatch.guesserUI.CloseScreen();
+                            MeetingHudPatch.guesserUI = null;
+                        }
                     }
                 }
             }
