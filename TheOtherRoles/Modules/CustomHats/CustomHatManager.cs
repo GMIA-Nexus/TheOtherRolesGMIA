@@ -104,11 +104,32 @@ namespace TheOtherRoles.Modules.CustomHats
                 throw new FileNotFoundException($"Hat image not found: {resourcePath}");
 
             viewData.MainImage = sprite;
+
+            // The manifest names back, climb and flip images and the loader downloads them,
+            // so use them: without the back image a hat like the Jackal loses its rear ear.
+            if (ch.BackResource != null)
+            {
+                viewData.BackImage = CreateHatSprite(ch.BackResource);
+                ch.Behind = true;
+            }
+
+            if (ch.ClimbResource != null)
+            {
+                viewData.ClimbImage = CreateHatSprite(ch.ClimbResource);
+                viewData.LeftClimbImage = viewData.ClimbImage;
+            }
+
+            if (ch.FlipResource != null)
+                viewData.LeftMainImage = CreateHatSprite(ch.FlipResource);
+
+            if (ch.BackFlipResource != null)
+                viewData.LeftBackImage = CreateHatSprite(ch.BackFlipResource);
+
             hat.name = ch.Name;
             hat.displayOrder = 99;
             hat.ProductId = "hat_" + ch.Name.Replace(' ', '_');
-            hat.InFront = true;
-            hat.NoBounce = true;
+            hat.InFront = !ch.Behind;
+            hat.NoBounce = !ch.Bounce;
             hat.ChipOffset = new Vector2(0f, 0.2f);
             hat.Free = true;
             hat.StoreName = ch.Author ?? "Unknown";
