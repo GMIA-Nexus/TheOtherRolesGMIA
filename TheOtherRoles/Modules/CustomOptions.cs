@@ -161,38 +161,37 @@ namespace TheOtherRoles {
             AmongUsClient.Instance.FinishRpcImmediately(writer);
         }
 
-        /// <summary>
-        /// Serializes the selected roles of a filter as indices into <see cref="RoleInfo.allRoleInfos"/>.
-        /// Role name strings made a single filter message grow past the maximum packet size
-        /// (each filter can contain every role), which disconnected joining clients with
-        /// "Socket exception while reading data: Message too long".
-        /// </summary>
-        private static List<byte> GetFilterIndices(CustomFilterOption option)
+        private const int UnitSize = 30;
+        private static int[] GetFilterMask(CustomFilterOption filterOpt)
         {
-            List<byte> indices = new();
-            foreach (RoleInfo role in option.filterSelection)
+            int maxIndex = RoleInfo.allRoleInfos.Count - 1;
+            if (maxIndex < 0) return System.Array.Empty<int>();
+
+            int unitCount = (maxIndex / UnitSize) + 1;
+            int[] mask = new int[unitCount];
+
+            foreach (var role in filterOpt.filterSelection)
             {
-                int index = RoleInfo.allRoleInfos.IndexOf(role);
-                if (index < 0 || index > byte.MaxValue)
-                {
-                    TheOtherRolesPlugin.Logger.LogWarning($"Filter option {option.id} contains a role ({role.nameKey}) that cannot be synced.");
-                    continue;
-                }
-                indices.Add((byte)index);
+                int idx = RoleInfo.allRoleInfos.IndexOf(role);
+                if (idx < 0) continue;
+
+                int unit = idx / UnitSize;
+                int bit = idx % UnitSize;
+                mask[unit] |= (1 << bit);
             }
-            return indices;
+            return mask;
         }
 
-        private static void WriteFilterOptions(MessageWriter writer, IReadOnlyList<(CustomFilterOption option, List<byte> indices)> entries, int start, int count)
+        private static void WriteFilterOptions(MessageWriter writer, List<CustomFilterOption> filters)
         {
-            writer.Write((byte)count);
-            for (int i = start; i < start + count; i++)
+            writer.Write((byte)filters.Count);
+            foreach (var f in filters)
             {
-                (CustomFilterOption option, List<byte> indices) = entries[i];
-                writer.WritePacked((uint)option.id);
-                writer.Write((byte)indices.Count);
-                foreach (byte index in indices)
-                    writer.Write(index);
+                int[] mask = GetFilterMask(f);
+                writer.WritePacked((uint)f.id);
+                writer.Write((byte)mask.Length);
+                for (int i = 0; i < mask.Length; i++)
+                    writer.Write(mask[i]);
             }
         }
 
@@ -200,13 +199,13 @@ namespace TheOtherRoles {
         {
             if (options.FirstOrDefault(x => x.id == optionId) is not CustomFilterOption filterOpts) return;
             var writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.ShareFilterOptions, SendOption.Reliable, -1);
-            WriteFilterOptions(writer, new[] { (filterOpts, GetFilterIndices(filterOpts)) }, 0, 1);
+            WriteFilterOptions(writer, [filterOpts]);
             AmongUsClient.Instance.FinishRpcImmediately(writer);
         }
 
         public static void ShareOptionSelections() {
             if (PlayerControl.AllPlayerControls.Count <= 1 || AmongUsClient.Instance!.AmHost == false && PlayerControl.LocalPlayer == null) return;
-            var optionsList = new List<CustomOption>(CustomOption.options);
+            var optionsList = new List<CustomOption>(options);
             while (optionsList.Any())
             {
                 byte amount = (byte) Math.Min(optionsList.Count, 100); // keep each packet well below the transport's message limit
@@ -222,29 +221,37 @@ namespace TheOtherRoles {
                 AmongUsClient.Instance.FinishRpcImmediately(writer);
             }
 
-            var filterOpts = options.OfType<CustomFilterOption>().Select(opt => (option: opt, indices: GetFilterIndices(opt))).ToList();
+            var filterOptions = options.OfType<CustomFilterOption>().ToList();
 
-            // Do not put every filter into one RPC. Previously each filter was sent as a
-            // comma separated list of all role names, making a single message of >10 KB
-            // and disconnecting the second player with "Message too long".
+            
             const int maxFilterPayload = 700;
-            int cursor = 0;
-            while (cursor < filterOpts.Count)
+            int currentPayload = 0;
+            List<CustomFilterOption> batch = [];
+
+            foreach (var f in filterOptions)
             {
-                int start = cursor;
-                int payload = 0;
-                while (cursor < filterOpts.Count)
+                int unitCount = (RoleInfo.allRoleInfos.Count - 1) / UnitSize + 1;
+                int entrySize = 7 + (unitCount * 4);
+
+                if (currentPayload + entrySize > maxFilterPayload && batch.Count > 0)
                 {
-                    int entrySize = 6 + filterOpts[cursor].indices.Count;
-                    if (cursor > start && payload + entrySize > maxFilterPayload) break;
-                    payload += entrySize;
-                    cursor++;
+                    SendFilterBatch(batch);
+                    batch.Clear();
+                    currentPayload = 0;
                 }
 
-                var filterWriter = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.ShareFilterOptions, SendOption.Reliable, -1);
-                WriteFilterOptions(filterWriter, filterOpts, start, cursor - start);
-                AmongUsClient.Instance.FinishRpcImmediately(filterWriter);
+                batch.Add(f);
+                currentPayload += entrySize;
             }
+
+            if (batch.Count > 0) SendFilterBatch(batch);
+        }
+
+        private static void SendFilterBatch(List<CustomFilterOption> batch)
+        {
+            var writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.ShareFilterOptions, SendOption.Reliable, -1);
+            WriteFilterOptions(writer, batch);
+            AmongUsClient.Instance.FinishRpcImmediately(writer);
         }
 
         public static bool ShouldBeEnabled(CustomOption option)

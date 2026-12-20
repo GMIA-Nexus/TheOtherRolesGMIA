@@ -739,22 +739,31 @@ namespace TheOtherRoles
                 for (int i = 0; i < numberOfOptions; i++)
                 {
                     uint optionId = reader.ReadPackedUInt32();
-                    byte roleCount = reader.ReadByte();
+                    byte unitCount = reader.ReadByte();
 
-                    // Read the whole entry even if the option is unknown, so the stream stays aligned.
-                    List<RoleInfo> roles = new(roleCount);
-                    for (int j = 0; j < roleCount; j++)
-                    {
-                        byte roleIndex = reader.ReadByte();
-                        if (roleIndex < RoleInfo.allRoleInfos.Count)
-                            roles.Add(RoleInfo.allRoleInfos[roleIndex]);
-                    }
+                    int[] mask = new int[unitCount];
+                    for (int j = 0; j < unitCount; j++)
+                        mask[j] = reader.ReadInt32();
 
                     var filterOpt = CustomOption.options.OfType<CustomFilterOption>().FirstOrDefault(o => o.id == (int)optionId);
                     if (filterOpt == null) continue;
 
                     filterOpt.filterSelection.Clear();
-                    filterOpt.filterSelection.AddRange(roles);
+                    for (int unit = 0; unit < unitCount; unit++)
+                    {
+                        int value = mask[unit];
+                        if (value == 0) continue;
+
+                        for (int bit = 0; bit < 30; bit++)
+                        {
+                            if ((value & (1 << bit)) != 0)
+                            {
+                                int idx = unit * 30 + bit;
+                                if (idx < RoleInfo.allRoleInfos.Count)
+                                    filterOpt.filterSelection.Add(RoleInfo.allRoleInfos[idx]);
+                            }
+                        }
+                    }
                 }
                 HelpMenu.OnUpdateOptions();
             }

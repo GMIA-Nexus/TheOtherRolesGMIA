@@ -17,6 +17,7 @@ We are only a team of teenagers, and we may not be able to make this mod like an
 
 | Among Us - Version | Mod Version | Link                                                         |
 | ------------------ | ----------- | ------------------------------------------------------------ |
+| 19.2s            | v1.4.2     | [Download](https://github.com/dabao40/TheOtherRolesGMIA/releases/tag/1.4.2) |
 | 18s            | v1.4.0     | [Download](https://github.com/dabao40/TheOtherRolesGMIA/releases/tag/1.4.0) |
 | 18s            | v1.3.9     | [Download](https://github.com/dabao40/TheOtherRolesGMIA/releases/tag/1.3.9) |
 | 17.3s            | v1.3.8     | [Download](https://github.com/dabao40/TheOtherRolesGMIA/releases/tag/1.3.8) |
@@ -56,6 +57,30 @@ We are only a team of teenagers, and we may not be able to make this mod like an
 
 <details>
   <summary>Click to show the Changelog</summary>
+
+  **Version v1.4.2**
+ - Updated compatibility for Among Us v19.2
+ - Added new role Lookout
+ - Added new modifier Incompetent
+ - Added a new modifier filter that allows you to customize modifier settings
+ - Added new modifier achievements
+ - Added new option "Sheriff Misfire Kills"
+ - Added new option "Jailor False Jail Kills"
+ - Added new option "Engineer Regain Charges Each Round"
+ - Added new illustrations for Moriarty, Plague Doctor, Portalmaker, Zephyr and Bomber
+ - Fixed the display issue of the How To Play screen
+ - Fixed a bug where joining a lobby causes the players to disconnect
+ - Fixed a bug where the Handcuffed buttons displays the "Kill" text
+ - Fixed a bug where the custom hats are displayed incorrectly, thanks to @JFU86
+ - Fixed a bug where the illustrations will be covered by the role draft buttons
+ - Fixed a bug where the Mimic(Killer) cannot morph into its victim
+ - Fixed a bug where the Schrodinger's Cat will join the Crewmate's team upon suicide
+ - Fixed a bug where the Serial Killer's suicide timer will not be reset upon revival
+ - Adjusted the header of the Medium, Detective and Medic Info Text
+ - Adjusted the texts of the Doomsayer's Info
+ - Adjusted the expected behaviour of Undertaker's body dragging
+ - Adjusted the UI of the Guesser's screen
+ - Disabled the Match Info Guide button during gameplay
 
   **Version v1.4.0**
  - Just a small hotfix for some small changes

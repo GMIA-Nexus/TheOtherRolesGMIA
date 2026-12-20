@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
+using TheOtherRoles.MetaContext;
 using TheOtherRoles.Modules;
 using TheOtherRoles.Objects;
 using TheOtherRoles.Patches;
@@ -19,6 +20,8 @@ namespace TheOtherRoles.Roles
         }
 
         static public IEnumerable<HelpSprite> GetHelpSprites() => BomberA.GetHelpSprites();
+
+        public static readonly Image Illustration = new TORSpriteLoader("Assets/Sprites/Illustrations/Bomber.png");
 
         public static Color color = Palette.ImpostorRed;
 

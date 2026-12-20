@@ -1,9 +1,11 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using AmongUs.GameOptions;
+using BepInEx.Unity.IL2CPP.Utils;
 using HarmonyLib;
 using TheOtherRoles.MetaContext;
 using TheOtherRoles.Objects;
@@ -71,21 +73,25 @@ namespace TheOtherRoles.CustomGameModes
                         RPCProcedure.setRole((byte)r.roleId, PlayerControl.LocalPlayer.PlayerId);
 
                         if (r.roleId == RoleId.Fox) {
-                            PlayerControl.LocalPlayer.clearAllTasks();
-                            if (Shrine.allShrine == null || Shrine.allShrine.Count == 0){
-                                Shrine.activateShrines(GameOptionsManager.Instance.currentNormalGameOptions.MapId);
+                            if (Utilities.FastDestroyableSingleton<HudManager>.Instance?.IsIntroDisplayed == false)
+                            {
+                                PlayerControl.LocalPlayer.clearAllTasks();
+                                if (Shrine.allShrine == null || Shrine.allShrine.Count == 0) {
+                                    Shrine.activateShrines(GameOptionsManager.Instance.currentNormalGameOptions.MapId);
+                                }
+                                List<Byte> taskIdList = new();
+                                Shrine.allShrine.ForEach(shrine => taskIdList.Add((byte)shrine.console.ConsoleId));
+                                taskIdList.Shuffle();
+                                var cpt = new CustomNormalPlayerTask("foxTaskStay", Il2CppType.Of<FoxTask>(), Fox.numTasks, taskIdList.ToArray(), Shrine.allShrine.Find(x => x.console.ConsoleId == taskIdList.ToArray()[0]).console.Room, true);
+                                cpt.addTaskToPlayer(PlayerControl.LocalPlayer.PlayerId);
                             }
-                            List<Byte> taskIdList = new();
-                            Shrine.allShrine.ForEach(shrine => taskIdList.Add((byte)shrine.console.ConsoleId));
-                            taskIdList.Shuffle();
-                            var cpt = new CustomNormalPlayerTask("foxTaskStay", Il2CppType.Of<FoxTask>(), Fox.numTasks, taskIdList.ToArray(), Shrine.allShrine.Find(x => x.console.ConsoleId == taskIdList.ToArray()[0]).console.Room, true);
-                            cpt.addTaskToPlayer(PlayerControl.LocalPlayer.PlayerId);
                         } else if (r.roleId == RoleId.JekyllAndHyde) {
                             PlayerControl.LocalPlayer.generateAndAssignTasks(JekyllAndHyde.numCommonTasks, JekyllAndHyde.numShortTasks, JekyllAndHyde.numLongTasks);
                         } else if (formerRole.roleId is RoleId.Fox or RoleId.JekyllAndHyde or RoleId.TaskMaster) {
                             var options = GameOptionsManager.Instance.currentNormalGameOptions;
                             PlayerControl.LocalPlayer.generateAndAssignTasks(options.NumCommonTasks, options.NumShortTasks, options.NumLongTasks);
-                        } else if (r.roleId == RoleId.FortuneTeller) {
+                        }
+                        if (r.roleId == RoleId.FortuneTeller) {
                             FortuneTeller.meetingFlag = false;
                         }
                         roleScreen?.CloseScreen();

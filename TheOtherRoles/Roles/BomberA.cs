@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
+using TheOtherRoles.MetaContext;
 using TheOtherRoles.Modules;
 using TheOtherRoles.Objects;
 using TheOtherRoles.Patches;
@@ -23,6 +24,8 @@ namespace TheOtherRoles.Roles
             yield return new(getBomberButtonSprite(), "bomberPlantBombHint");
             yield return new(getReleaseButtonSprite(), "bomberReleaseBombHint");
         }
+
+        public static readonly Image Illustration = new TORSpriteLoader("Assets/Sprites/Illustrations/Bomber.png");
 
         public static bool isAlive()
         {
